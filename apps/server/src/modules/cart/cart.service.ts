@@ -28,7 +28,7 @@ export class CartError extends Error {
 }
 
 // Build the authoritative cart response.
-async function readCart(
+export async function readCart(
   db: TransactionClient,
   userId: string
 ) {
@@ -191,7 +191,7 @@ export async function viewCart(userId: string) {
 }
 
 // Invalidate previously issued order confirmations.
-async function invalidateConfirmations(
+export async function invalidateConfirmations(
   tx: TransactionClient,
   cartId: string,
   userId: string
