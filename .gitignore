@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+.vite/
+
+# Testing artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Editor settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+.cache/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Dataset archives and local raw data
+*.zip
+data/raw/
