@@ -13,7 +13,8 @@
     "test:delivery": "npm run build && node --test tests/delivery.test.mjs",
     "test:checkout": "npm run build && node --test tests/checkout.integration.test.mjs",
     "test:mcp-auth": "npm run build && node --test tests/mcp-auth.integration.test.mjs",
-    "test:mcp-connection": "npm run build && node --test tests/mcp-connection.integration.test.mjs"
+    "test:mcp-connection": "npm run build && node --test tests/mcp-connection.integration.test.mjs",
+    "test:mcp-search": "npm run build && node --test tests/mcp-search.integration.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.6.0",

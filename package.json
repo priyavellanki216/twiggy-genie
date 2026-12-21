@@ -17,7 +17,8 @@
     "test:delivery": "npm run test:delivery --workspace=@twiggy/server",
     "test:checkout": "npm run test:checkout --workspace=@twiggy/server",
     "test:mcp-auth": "npm run test:mcp-auth --workspace=@twiggy/server",
-    "test:mcp-connection": "npm run test:mcp-connection --workspace=@twiggy/server"
+    "test:mcp-connection": "npm run test:mcp-connection --workspace=@twiggy/server",
+    "test:mcp-search": "npm run test:mcp-search --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"

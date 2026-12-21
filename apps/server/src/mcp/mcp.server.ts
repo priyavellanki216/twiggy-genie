@@ -4,6 +4,10 @@ import type {
   McpAuthSession,
 } from "../middleware/mcp-auth.middleware.js";
 
+import {
+  registerSearchRestaurantsTool,
+} from "./tools/search-restaurants.tool.js";
+
 export function createTwiggyMcpServer(
   session: McpAuthSession
 ): McpServer {
@@ -16,8 +20,11 @@ export function createTwiggyMcpServer(
     version: "1.0.0",
   });
 
-  // Mandatory commerce tools will be registered here.
-  // Each tool will receive the authenticated customer identity.
+  // Register authenticated commerce tools.
+  registerSearchRestaurantsTool(
+    server,
+    session.userId
+  );
 
   return server;
 }
