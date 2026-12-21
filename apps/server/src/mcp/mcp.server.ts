@@ -8,6 +8,10 @@ import {
   registerSearchRestaurantsTool,
 } from "./tools/search-restaurants.tool.js";
 
+import {
+  registerGetMenuTool,
+} from "./tools/get-menu.tool.js";
+
 export function createTwiggyMcpServer(
   session: McpAuthSession
 ): McpServer {
@@ -20,8 +24,14 @@ export function createTwiggyMcpServer(
     version: "1.0.0",
   });
 
-  // Register authenticated commerce tools.
+  // Restaurant discovery
   registerSearchRestaurantsTool(
+    server,
+    session.userId
+  );
+
+  // Eligible menu retrieval
+  registerGetMenuTool(
     server,
     session.userId
   );

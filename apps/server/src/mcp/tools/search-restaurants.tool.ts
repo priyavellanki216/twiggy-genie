@@ -5,6 +5,11 @@ import type {
 import { z } from "zod";
 
 import {
+  mcpDishSchema,
+  mcpLocationSourceSchema,
+} from "../schemas/catalogue.schema.js";
+
+import {
   searchRestaurants,
 } from "../../modules/restaurants/restaurant.service.js";
 
@@ -86,21 +91,9 @@ const searchInputSchema = z
     }
   );
 
-// Only explicitly approved dish fields are returned.
-const recommendedDishSchema = z.object({
-  id: z.string().regex(/^D\d{4}$/),
-  name: z.string().min(1),
-  vegType: z.enum(["veg", "egg", "nonveg"]),
-  jainFriendly: z.boolean(),
-  spiceLevel: z.number().int().min(0).max(5),
-  allergens: z.array(z.string()),
-  price: z.number().int().nonnegative(),
-  prepMinutes: z.number().int().nonnegative(),
-  rating: z.number().min(0).max(5),
-  etaMinutes: z.number().int().nonnegative(),
-  distanceKm: z.number().nonnegative(),
-  withinDefaultBudget: z.boolean(),
-});
+
+
+
 
 // Raw catalogue descriptions are deliberately excluded.
 const restaurantResultSchema = z.object({
@@ -121,17 +114,14 @@ const restaurantResultSchema = z.object({
   matchingDishCount: z.number().int().positive(),
 
   recommendedDishes: z.array(
-    recommendedDishSchema
+  mcpDishSchema
   ).min(1).max(3),
 });
 
 const searchOutputSchema = z.object({
   city: z.string().min(1),
 
-  locationSource: z.enum([
-    "DEFAULT_ADDRESS",
-    "CITY_ESTIMATE",
-  ]),
+  locationSource: mcpLocationSourceSchema,
 
   defaultBudget: z.number().int().nonnegative(),
 
