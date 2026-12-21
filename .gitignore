@@ -54,3 +54,6 @@ Desktop.ini
 # Dataset archives and local raw data
 *.zip
 data/raw/
+
+# Generated Prisma client
+apps/server/src/generated/prisma/
