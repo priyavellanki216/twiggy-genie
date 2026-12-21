@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { evalRouter } from "./modules/eval/eval.routes.js";
 import { restaurantRouter } from "./modules/restaurants/restaurant.routes.js";
+import { cartRouter } from "./modules/cart/cart.routes.js";
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/eval", evalRouter);
 app.use("/api/restaurants", restaurantRouter);
+app.use("/api/cart", cartRouter);
 
 // Unknown endpoint handler
 app.use((_req, res) => {
