@@ -6,6 +6,7 @@ import { authRouter } from "./modules/auth/auth.routes.js";
 import { evalRouter } from "./modules/eval/eval.routes.js";
 import { restaurantRouter } from "./modules/restaurants/restaurant.routes.js";
 import { cartRouter } from "./modules/cart/cart.routes.js";
+import { profileRouter } from "./modules/profile/profile.routes.js";
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/eval", evalRouter);
 app.use("/api/restaurants", restaurantRouter);
 app.use("/api/cart", cartRouter);
+app.use("/api", profileRouter);
 
 // Unknown endpoint handler
 app.use((_req, res) => {
