@@ -11,7 +11,8 @@
     "dev:server": "npm run dev --workspace=@twiggy/server",
     "build:server": "npm run build --workspace=@twiggy/server",
     "start:server": "npm run start --workspace=@twiggy/server",
-    "typecheck:server": "npm run typecheck --workspace=@twiggy/server"
+    "typecheck:server": "npm run typecheck --workspace=@twiggy/server",
+    "db:seed": "npm run db:seed --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"
