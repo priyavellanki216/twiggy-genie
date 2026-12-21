@@ -14,7 +14,8 @@
     "typecheck:server": "npm run typecheck --workspace=@twiggy/server",
     "db:seed": "npm run db:seed --workspace=@twiggy/server",
     "test:policy": "npm run test:policy --workspace=@twiggy/server",
-    "test:delivery": "npm run test:delivery --workspace=@twiggy/server"
+    "test:delivery": "npm run test:delivery --workspace=@twiggy/server",
+    "test:checkout": "npm run test:checkout --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"

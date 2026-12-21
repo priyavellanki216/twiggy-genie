@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:seed": "tsx src/scripts/seed.ts",
     "test:policy": "npm run build && node --test tests/food-policy.test.mjs",
-    "test:delivery": "npm run build && node --test tests/delivery.test.mjs"
+    "test:delivery": "npm run build && node --test tests/delivery.test.mjs",
+    "test:checkout": "npm run build && node --test tests/checkout.integration.test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
