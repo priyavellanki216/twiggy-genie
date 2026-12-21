@@ -2,22 +2,26 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 
+import { authRouter } from "./modules/auth/auth.routes.js";
+
 const app = express();
 
-// Apply HTTP security headers.
+app.disable("x-powered-by");
+
+// Security headers
 app.use(helmet());
 
-// Allow browser requests from the configured frontend.
+// Frontend access
 app.use(
   cors({
     origin: process.env.CLIENT_URL ?? "http://localhost:5173",
   })
 );
 
-// Parse JSON requests with a size limit.
+// JSON request size restriction
 app.use(express.json({ limit: "100kb" }));
 
-// Application health endpoint.
+// Health endpoint
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     success: true,
@@ -27,7 +31,10 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// Handle unknown routes.
+// Authentication endpoints
+app.use("/api/auth", authRouter);
+
+// Unknown endpoint handler
 app.use((_req, res) => {
   res.status(404).json({
     success: false,
@@ -37,5 +44,52 @@ app.use((_req, res) => {
     },
   });
 });
+
+// Controlled error responses
+const errorHandler: express.ErrorRequestHandler = (
+  error,
+  _req,
+  res,
+  next
+) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (error.type === "entity.parse.failed") {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: "INVALID_JSON",
+        message: "The request contains invalid JSON.",
+      },
+    });
+
+    return;
+  }
+
+  if (error.type === "entity.too.large") {
+    res.status(413).json({
+      success: false,
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "The request body is too large.",
+      },
+    });
+
+    return;
+  }
+
+  res.status(500).json({
+    success: false,
+    error: {
+      code: "INTERNAL_ERROR",
+      message: "An unexpected error occurred.",
+    },
+  });
+};
+
+app.use(errorHandler);
 
 export default app;
