@@ -17,6 +17,9 @@ import type {
 import {
   previewOrder,
   placeOrder,
+  trackOrder,
+  getOrderHistory,
+  cancelOrder,
   OrderError,
 } from "./order.service.js";
 
@@ -105,6 +108,99 @@ orderRouter.post("/place", async (req, res) => {
     data: result,
   });
 });
+
+// GET /api/orders
+orderRouter.get("/", async (_req, res) => {
+  const auth = res.locals.auth as AuthSession;
+
+  const orders = await getOrderHistory(auth.userId);
+
+  res.status(200).json({
+    success: true,
+
+    data: {
+      count: orders.length,
+      orders,
+    },
+  });
+});
+
+// GET /api/orders/:orderId
+orderRouter.get("/:orderId", async (req, res) => {
+  const auth = res.locals.auth as AuthSession;
+
+  const orderId = z.uuid().safeParse(
+    req.params.orderId
+  );
+
+  if (!orderId.success) {
+    res.status(400).json({
+      success: false,
+
+      error: {
+        code: "INVALID_ORDER_ID",
+        message: "Invalid order identifier.",
+      },
+    });
+
+    return;
+  }
+
+  const order = await trackOrder(
+    auth.userId,
+    orderId.data
+  );
+
+  res.status(200).json({
+    success: true,
+    data: order,
+  });
+});
+
+// POST /api/orders/:orderId/cancel
+orderRouter.post(
+  "/:orderId/cancel",
+  async (req, res) => {
+    const auth = res.locals.auth as AuthSession;
+
+    const orderId = z.uuid().safeParse(
+      req.params.orderId
+    );
+
+    const validation = z.object({
+      reason: z
+        .string()
+        .trim()
+        .min(1)
+        .max(300)
+        .optional(),
+    }).strict().safeParse(req.body ?? {});
+
+    if (!orderId.success || !validation.success) {
+      res.status(400).json({
+        success: false,
+
+        error: {
+          code: "INVALID_CANCELLATION",
+          message: "Invalid cancellation request.",
+        },
+      });
+
+      return;
+    }
+
+    const result = await cancelOrder(
+      auth.userId,
+      orderId.data,
+      validation.data.reason
+    );
+
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  }
+);
 
 // Order-specific errors
 const orderErrorHandler: ErrorRequestHandler = (

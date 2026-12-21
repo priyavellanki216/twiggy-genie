@@ -632,3 +632,219 @@ export async function placeOrder(
     };
   });
 }
+// =====================================================
+// ORDER TRACKING AND HISTORY
+// =====================================================
+
+export async function trackOrder(
+  userId: string,
+  orderId: string
+) {
+  const order = await prisma.order.findFirst({
+    where: {
+      id: orderId,
+      userId,
+    },
+
+    select: {
+      id: true,
+      status: true,
+      totalAmount: true,
+      etaMinutes: true,
+      placedAt: true,
+      deliveredAt: true,
+      cancelledAt: true,
+      cancelReason: true,
+      nextStatusAt: true,
+
+      restaurant: {
+        select: {
+          id: true,
+          name: true,
+          cuisine: true,
+        },
+      },
+
+      items: {
+        select: {
+          dishId: true,
+          dishName: true,
+          quantity: true,
+          unitPrice: true,
+          subtotal: true,
+        },
+      },
+
+      events: {
+        select: {
+          status: true,
+          message: true,
+          createdAt: true,
+        },
+
+        orderBy: {
+          createdAt: "asc",
+        },
+      },
+    },
+  });
+
+  if (!order) {
+    throw new OrderError(
+      "ORDER_NOT_FOUND",
+      "Order was not found.",
+      404
+    );
+  }
+
+  return {
+    ...order,
+    currency: "INR",
+
+    canCancel:
+      order.status === "PLACED" ||
+      order.status === "ACCEPTED",
+
+    isCompleted:
+      order.status === "DELIVERED" ||
+      order.status === "CANCELLED",
+  };
+}
+
+export async function getOrderHistory(
+  userId: string
+) {
+  return prisma.order.findMany({
+    where: {
+      userId,
+    },
+
+    select: {
+      id: true,
+      status: true,
+      totalAmount: true,
+      etaMinutes: true,
+      placedAt: true,
+      deliveredAt: true,
+      cancelledAt: true,
+
+      restaurant: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+
+      items: {
+        select: {
+          dishId: true,
+          dishName: true,
+          quantity: true,
+          unitPrice: true,
+        },
+      },
+    },
+
+    orderBy: {
+      placedAt: "desc",
+    },
+
+    take: 50,
+  });
+}
+
+// =====================================================
+// ORDER CANCELLATION
+// =====================================================
+
+export async function cancelOrder(
+  userId: string,
+  orderId: string,
+  reason?: string
+) {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findFirst({
+      where: {
+        id: orderId,
+        userId,
+      },
+
+      select: {
+        id: true,
+        status: true,
+      },
+    });
+
+    if (!order) {
+      throw new OrderError(
+        "ORDER_NOT_FOUND",
+        "Order was not found.",
+        404
+      );
+    }
+
+    if (order.status === "CANCELLED") {
+      throw new OrderError(
+        "ORDER_ALREADY_CANCELLED",
+        "This order has already been cancelled.",
+        409
+      );
+    }
+
+    if (
+      order.status !== "PLACED" &&
+      order.status !== "ACCEPTED"
+    ) {
+      throw new OrderError(
+        "CANCELLATION_NOT_ALLOWED",
+        "This order can no longer be cancelled.",
+        409
+      );
+    }
+
+    const cancelledAt = new Date();
+
+    const result = await tx.order.updateMany({
+      where: {
+        id: orderId,
+        userId,
+
+        status: {
+          in: ["PLACED", "ACCEPTED"],
+        },
+      },
+
+      data: {
+        status: "CANCELLED",
+        cancelledAt,
+        nextStatusAt: null,
+
+        cancelReason:
+          reason ?? "Cancelled by customer.",
+      },
+    });
+
+    if (result.count !== 1) {
+      throw new OrderError(
+        "ORDER_STATUS_CHANGED",
+        "Order status changed. Refresh and try again.",
+        409
+      );
+    }
+
+    await tx.orderEvent.create({
+      data: {
+        orderId,
+        status: "CANCELLED",
+        message: "Order cancelled by customer.",
+      },
+    });
+
+    return {
+      orderId,
+      status: "CANCELLED",
+      cancelledAt,
+      message: "Your order has been cancelled.",
+    };
+  });
+}
