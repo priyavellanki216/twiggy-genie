@@ -9,6 +9,7 @@ import { cartRouter } from "./modules/cart/cart.routes.js";
 import { profileRouter } from "./modules/profile/profile.routes.js";
 import { orderRouter } from "./modules/orders/order.routes.js";
 import { mcpTokenRouter } from "./modules/auth/mcp-token.routes.js";
+import { mcpRouter } from "./mcp/mcp.routes.js";
 
 const app = express();
 
@@ -36,6 +37,9 @@ app.get("/api/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// MCP Streamable HTTP endpoint
+app.use("/mcp", mcpRouter);
 
 // Authentication endpoints
 app.use("/api/auth", authRouter);

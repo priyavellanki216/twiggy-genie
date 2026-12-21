@@ -1,0 +1,23 @@
+import { McpServer } from "@modelcontextprotocol/server";
+
+import type {
+  McpAuthSession,
+} from "../middleware/mcp-auth.middleware.js";
+
+export function createTwiggyMcpServer(
+  session: McpAuthSession
+): McpServer {
+  if (!session.userId || !session.tokenId) {
+    throw new Error("Authenticated MCP session required.");
+  }
+
+  const server = new McpServer({
+    name: "twiggy-genie",
+    version: "1.0.0",
+  });
+
+  // Mandatory commerce tools will be registered here.
+  // Each tool will receive the authenticated customer identity.
+
+  return server;
+}
