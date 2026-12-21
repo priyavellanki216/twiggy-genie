@@ -19,7 +19,8 @@
     "test:mcp-auth": "npm run test:mcp-auth --workspace=@twiggy/server",
     "test:mcp-connection": "npm run test:mcp-connection --workspace=@twiggy/server",
     "test:mcp-search": "npm run test:mcp-search --workspace=@twiggy/server",
-    "test:mcp-menu": "npm run test:mcp-menu --workspace=@twiggy/server"
+    "test:mcp-menu": "npm run test:mcp-menu --workspace=@twiggy/server",
+    "test:mcp-cart": "npm run test:mcp-cart --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"

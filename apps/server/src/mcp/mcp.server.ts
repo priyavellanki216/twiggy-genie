@@ -12,6 +12,14 @@ import {
   registerGetMenuTool,
 } from "./tools/get-menu.tool.js";
 
+import {
+  registerAddToCartTool,
+} from "./tools/add-to-cart.tool.js";
+
+import {
+  registerViewCartTool,
+} from "./tools/view-cart.tool.js";
+
 export function createTwiggyMcpServer(
   session: McpAuthSession
 ): McpServer {
@@ -32,6 +40,18 @@ export function createTwiggyMcpServer(
 
   // Eligible menu retrieval
   registerGetMenuTool(
+    server,
+    session.userId
+  );
+
+  // Cart mutations
+  registerAddToCartTool(
+    server,
+    session.userId
+  );
+
+  // Cart retrieval
+  registerViewCartTool(
     server,
     session.userId
   );
