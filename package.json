@@ -15,7 +15,8 @@
     "db:seed": "npm run db:seed --workspace=@twiggy/server",
     "test:policy": "npm run test:policy --workspace=@twiggy/server",
     "test:delivery": "npm run test:delivery --workspace=@twiggy/server",
-    "test:checkout": "npm run test:checkout --workspace=@twiggy/server"
+    "test:checkout": "npm run test:checkout --workspace=@twiggy/server",
+    "test:mcp-auth": "npm run test:mcp-auth --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"
