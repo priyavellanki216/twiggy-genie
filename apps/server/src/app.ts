@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { evalRouter } from "./modules/eval/eval.routes.js";
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.get("/api/health", (_req, res) => {
 
 // Authentication endpoints
 app.use("/api/auth", authRouter);
+app.use("/api/eval", evalRouter);
 
 // Unknown endpoint handler
 app.use((_req, res) => {
