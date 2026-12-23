@@ -8,6 +8,9 @@ import { restaurantRouter } from "./modules/restaurants/restaurant.routes.js";
 import { cartRouter } from "./modules/cart/cart.routes.js";
 import { profileRouter } from "./modules/profile/profile.routes.js";
 import { orderRouter } from "./modules/orders/order.routes.js";
+import {
+  agentMemoryRouter,
+} from "./modules/agent/agent-memory.routes.js";
 import { mcpTokenRouter } from "./modules/auth/mcp-token.routes.js";
 import { mcpRouter } from "./mcp/mcp.routes.js";
 
@@ -46,6 +49,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/eval", evalRouter);
 app.use("/api/restaurants", restaurantRouter);
 app.use("/api/cart", cartRouter);
+// Customer conversation history
+app.use("/api/conversations", agentMemoryRouter);
 app.use("/api", profileRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/auth/mcp-token", mcpTokenRouter);
