@@ -13,6 +13,9 @@ import {
 } from "./modules/agent/agent-memory.routes.js";
 import { mcpTokenRouter } from "./modules/auth/mcp-token.routes.js";
 import { mcpRouter } from "./mcp/mcp.routes.js";
+import {
+  agentChatRouter,
+} from "./modules/agent/agent-chat.routes.js";
 
 const app = express();
 
@@ -49,6 +52,8 @@ app.use("/api/auth", authRouter);
 app.use("/api/eval", evalRouter);
 app.use("/api/restaurants", restaurantRouter);
 app.use("/api/cart", cartRouter);
+// Genie authenticated AI chat and live tool events
+app.use("/api/agent", agentChatRouter);
 // Customer conversation history
 app.use("/api/conversations", agentMemoryRouter);
 app.use("/api", profileRouter);
