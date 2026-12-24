@@ -6,31 +6,135 @@ import { z } from "zod";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.js";
 
-// Load migration credentials separately.
-config({
-  path: ".env.migrate",
-  quiet: true,
-});
+// =====================================================
+// DATABASE SELECTION
+// =====================================================
 
-const password = process.env.MIGRATION_PASSWORD;
+// Cloud seeding requires an explicit command-line flag.
 
-if (!password) {
-  throw new Error("MIGRATION_PASSWORD is missing.");
+const cloudMode =
+  process.argv.includes("--cloud");
+
+function resolveDatabaseUrl(): URL {
+  if (cloudMode) {
+    config({
+      path: ".env.cloud",
+      quiet: true,
+      override: true,
+    });
+
+    const connectionString =
+      process.env.CLOUD_DATABASE_URL;
+
+    if (!connectionString) {
+      throw new Error(
+        "CLOUD_DATABASE_URL is missing."
+      );
+    }
+
+    const cloudUrl = new URL(
+      connectionString
+    );
+
+    if (
+      !cloudUrl.hostname.endsWith(
+        ".neon.tech"
+      )
+    ) {
+      throw new Error(
+        "Expected a Neon database hostname."
+      );
+    }
+
+    if (
+      cloudUrl.hostname.includes(
+        "-pooler."
+      )
+    ) {
+      throw new Error(
+        "Cloud seeding requires a direct connection."
+      );
+    }
+
+    if (
+      cloudUrl.pathname !== "/neondb"
+    ) {
+      throw new Error(
+        "Unexpected cloud database."
+      );
+    }
+
+    if (
+      cloudUrl.username !== "neondb_owner"
+    ) {
+      throw new Error(
+        "Expected the Neon database owner."
+      );
+    }
+
+    if (
+      cloudUrl.searchParams.get("sslmode")
+        !== "verify-full"
+    ) {
+      throw new Error(
+        "Cloud TLS verification is required."
+      );
+    }
+
+    console.log(
+      "Database target: NEON CLOUD"
+    );
+
+    return cloudUrl;
+  }
+
+  // Preserve local development seeding.
+
+  config({
+    path: ".env.migrate",
+    quiet: true,
+  });
+
+  const password =
+    process.env.MIGRATION_PASSWORD;
+
+  if (!password) {
+    throw new Error(
+      "MIGRATION_PASSWORD is missing."
+    );
+  }
+
+  const localUrl = new URL(
+    "postgresql://twiggy_migrator@127.0.0.1:5433/twiggy_genie"
+  );
+
+  localUrl.password = password;
+
+  console.log(
+    "Database target: LOCAL POSTGRESQL"
+  );
+
+  return localUrl;
 }
 
-// Connect only to the local Twiggy development database.
-const databaseUrl = new URL(
-  "postgresql://twiggy_migrator@127.0.0.1:5433/twiggy_genie"
-);
-
-databaseUrl.password = password;
+const databaseUrl =
+  resolveDatabaseUrl();
 
 const adapter = new PrismaPg({
-  connectionString: databaseUrl.toString(),
-  connectionTimeoutMillis: 5000,
+  connectionString:
+    databaseUrl.toString(),
+
+  connectionTimeoutMillis:
+    cloudMode ? 30000 : 5000,
+
+  max: 5,
+
+  idleTimeoutMillis: 30000,
 });
 
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient({
+  adapter,
+});
 
 // Resolve dataset location from the server workspace.
 const datasetPath = path.resolve(

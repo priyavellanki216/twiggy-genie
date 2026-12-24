@@ -32,7 +32,9 @@
     "eval:genie": "npm run eval:genie --workspace=@twiggy/server",
     "db:generate": "npm run db:generate --workspace=@twiggy/server",
     "build:production": "npm run db:generate && npm run build:server && npm run build:web",
-    "start": "npm run start:server"
+    "start": "npm run start:server",
+    "db:seed:cloud": "npm run db:seed:cloud --workspace=@twiggy/server",
+    "db:migrate:cloud": "npm run db:migrate:cloud --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"
