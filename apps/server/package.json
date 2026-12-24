@@ -18,7 +18,8 @@
     "test:mcp-menu": "npm run build && node --test tests/mcp-menu.integration.test.mjs",
     "test:mcp-cart": "npm run build && node --test tests/mcp-cart.integration.test.mjs",
     "test:agent-chat": "npm run build && node --test tests/agent-chat.integration.test.mjs",
-    "eval:genie": "npm run build && node evals/run-evals.mjs"
+    "eval:genie": "npm run build && node evals/run-evals.mjs",
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.6.0",

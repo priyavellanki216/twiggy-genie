@@ -4,12 +4,18 @@ import { z } from "zod";
 
 import app from "./app.js";
 
-import { prisma } from "./lib/prisma.js";
+import {
+  prisma,
+} from "./lib/prisma.js";
 
 import {
   startOrderSimulator,
   stopOrderSimulator,
 } from "./modules/orders/order.simulator.js";
+
+// =====================================================
+// ENVIRONMENT VALIDATION
+// =====================================================
 
 const envSchema = z.object({
   PORT: z.coerce
@@ -20,32 +26,99 @@ const envSchema = z.object({
     .default(4000),
 
   NODE_ENV: z
-    .enum(["development", "production", "test"])
+    .enum([
+      "development",
+      "production",
+      "test",
+    ])
     .default("development"),
 
-  CLIENT_URL: z
-    .url()
-    .default("http://localhost:5173"),
+  CLIENT_URL: z.url().optional(),
+
+  RENDER_EXTERNAL_URL: z.url().optional(),
+
+  DATABASE_URL: z.string().min(1),
 });
 
 const env = envSchema.parse(process.env);
 
-const server = app.listen(env.PORT, () => {
-  console.log("================================");
-  console.log("Twiggy Genie API");
-  console.log(`Environment: ${env.NODE_ENV}`);
-  console.log(`Port: ${env.PORT}`);
+const isProduction =
+  env.NODE_ENV === "production";
 
-  console.log(
-    `Health: http://localhost:${env.PORT}/api/health`
+const host = isProduction
+  ? "0.0.0.0"
+  : "127.0.0.1";
+
+// =====================================================
+// START HTTP SERVER
+// =====================================================
+
+const server = app.listen(
+  env.PORT,
+  host,
+  () => {
+    console.log(
+      "================================"
+    );
+
+    console.log("Twiggy Genie");
+
+    console.log(
+      `Environment: ${env.NODE_ENV}`
+    );
+
+    console.log(
+      `Host: ${host}`
+    );
+
+    console.log(
+      `Port: ${env.PORT}`
+    );
+
+    console.log(
+      "Health endpoint: /api/health"
+    );
+
+    console.log(
+      "MCP endpoint: /mcp"
+    );
+
+    console.log(
+      "Evaluation endpoint: /api/eval/token"
+    );
+
+    if (isProduction) {
+      console.log(
+        "Production frontend enabled."
+      );
+    }
+
+    console.log(
+      "================================"
+    );
+
+    if (env.NODE_ENV !== "test") {
+      startOrderSimulator();
+    }
+  }
+);
+
+// =====================================================
+// SERVER STARTUP ERRORS
+// =====================================================
+
+server.on("error", (error: NodeJS.ErrnoException) => {
+  console.error(
+    "HTTP server startup failed:",
+    error.code ?? "UNKNOWN"
   );
 
-  console.log("================================");
-
-  if (env.NODE_ENV !== "test") {
-    startOrderSimulator();
-  }
+  process.exitCode = 1;
 });
+
+// =====================================================
+// GRACEFUL SHUTDOWN
+// =====================================================
 
 let shuttingDown = false;
 
@@ -56,25 +129,56 @@ function shutdown(signal: string): void {
 
   shuttingDown = true;
 
-  console.log(`Received ${signal}. Shutting down...`);
+  console.log(
+    `Received ${signal}. Shutting down...`
+  );
 
   stopOrderSimulator();
+
+  const shutdownTimeout = setTimeout(
+    () => {
+      console.error(
+        "Graceful shutdown timed out."
+      );
+
+      process.exit(1);
+    },
+    25000
+  );
+
+  shutdownTimeout.unref();
 
   server.close(async () => {
     try {
       await prisma.$disconnect();
 
-      console.log("Database connection closed.");
-      console.log("HTTP server closed.");
+      clearTimeout(shutdownTimeout);
+
+      console.log(
+        "Database connection closed."
+      );
+
+      console.log(
+        "HTTP server closed."
+      );
 
       process.exit(0);
     } catch {
-      console.error("Shutdown failed.");
+      console.error(
+        "Server shutdown failed."
+      );
 
       process.exit(1);
     }
   });
 }
 
-process.once("SIGINT", () => shutdown("SIGINT"));
-process.once("SIGTERM", () => shutdown("SIGTERM"));
+process.once(
+  "SIGINT",
+  () => shutdown("SIGINT")
+);
+
+process.once(
+  "SIGTERM",
+  () => shutdown("SIGTERM")
+);
