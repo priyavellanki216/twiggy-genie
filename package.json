@@ -21,7 +21,14 @@
     "test:mcp-search": "npm run test:mcp-search --workspace=@twiggy/server",
     "test:mcp-menu": "npm run test:mcp-menu --workspace=@twiggy/server",
     "test:mcp-cart": "npm run test:mcp-cart --workspace=@twiggy/server",
-    "test:agent-chat": "npm run test:agent-chat --workspace=@twiggy/server"
+    "test:agent-chat": "npm run test:agent-chat --workspace=@twiggy/server",
+    "dev:web": "npm run dev --workspace=@twiggy/web",
+    "build:web": "npm run build --workspace=@twiggy/web",
+    "typecheck:web": "npm run typecheck --workspace=@twiggy/web",
+    "lint:web": "npm run lint --workspace=@twiggy/web",
+    "preview:web": "npm run preview --workspace=@twiggy/web",
+    "build": "npm run build:server && npm run build:web",
+    "typecheck": "npm run typecheck:server && npm run typecheck:web"
   },
   "engines": {
     "node": ">=24 <25"

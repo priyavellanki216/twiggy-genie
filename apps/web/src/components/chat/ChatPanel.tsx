@@ -1,0 +1,381 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  ArrowUp,
+  Clock3,
+  Flame,
+  Leaf,
+  LoaderCircle,
+  Menu,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
+
+import MessageBubble from "./MessageBubble";
+
+import ToolActivity from "./ToolActivity";
+
+import ApprovalCard from "./ApprovalCard";
+
+import type {
+  AgentStatus,
+  ChatMessage,
+  ToolExecution,
+} from "../../types/chat";
+
+interface ChatPanelProps {
+  customerName: string;
+
+  messages: ChatMessage[];
+
+  activities: ToolExecution[];
+
+  busy: boolean;
+
+  statusMessage: string;
+
+  error: string;
+
+  cartQuantity: number;
+
+  approvalStatus: AgentStatus | undefined;
+
+  onSend: (message: string) => void;
+
+  onApprove: () => void;
+
+  onDecline: () => void;
+
+  onOpenSidebar: () => void;
+
+  onOpenCart: () => void;
+}
+
+const suggestions = [
+  {
+    title: "Something spicy",
+
+    description: "Under ₹300, within 30 minutes",
+
+    message:
+      "Find spicy vegetarian food under 300 rupees " +
+      "that arrives within 30 minutes.",
+
+    icon: Flame,
+  },
+
+  {
+    title: "Vegetarian favourites",
+
+    description: "Discover eligible vegetarian dishes",
+
+    message:
+      "Find vegetarian food under 300 rupees.",
+
+    icon: Leaf,
+  },
+
+  {
+    title: "Quick delivery",
+
+    description: "Food arriving within 25 minutes",
+
+    message:
+      "Find food that arrives within 25 minutes.",
+
+    icon: Clock3,
+  },
+
+  {
+    title: "Check my cart",
+
+    description: "Review items and total amount",
+
+    message: "Show my cart",
+
+    icon: ShoppingBag,
+  },
+];
+
+export default function ChatPanel({
+  customerName,
+  messages,
+  activities,
+  busy,
+  statusMessage,
+  error,
+  cartQuantity,
+  approvalStatus,
+  onSend,
+  onApprove,
+  onDecline,
+  onOpenSidebar,
+  onOpenCart,
+}: ChatPanelProps) {
+  const [draft, setDraft] = useState("");
+
+  const bottomRef =
+    useRef<HTMLDivElement>(null);
+
+  const inputRef =
+    useRef<HTMLTextAreaElement>(null);
+
+  const firstName =
+    customerName.trim().split(/\s+/)[0] ||
+    "there";
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, [
+    messages,
+    activities,
+    busy,
+    approvalStatus,
+    error,
+  ]);
+
+  function submitMessage(): void {
+    const message = draft.trim();
+
+    if (
+      !message ||
+      busy ||
+      message.length > 2000
+    ) {
+      return;
+    }
+
+    if (
+      approvalStatus &&
+      /^yes[.!]?$/i.test(message)
+    ) {
+      setDraft("");
+      onApprove();
+      return;
+    }
+
+    if (
+      approvalStatus &&
+      /^no[.!]?$/i.test(message)
+    ) {
+      setDraft("");
+      onDecline();
+      return;
+    }
+
+    setDraft("");
+
+    onSend(message);
+
+    inputRef.current?.focus();
+  }
+
+  return (
+    <main className="chat-panel">
+      <header className="chat-header">
+        <div className="chat-header-left">
+          <button
+            type="button"
+            className="dashboard-icon-button mobile-menu-button"
+            onClick={onOpenSidebar}
+            aria-label="Open navigation"
+          >
+            <Menu size={22} />
+          </button>
+
+          <div className="chat-header-title">
+            <h1>Genie</h1>
+
+            <span>Food ordering assistant</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="mobile-cart-button"
+          onClick={onOpenCart}
+          aria-label={`Open cart with ${cartQuantity} items`}
+        >
+          <ShoppingBag size={20} />
+
+          <span>{cartQuantity}</span>
+        </button>
+      </header>
+
+      <div
+        className="chat-scroll"
+        aria-label="Conversation"
+      >
+        <div className="chat-content">
+          {messages.length === 0 && !busy && (
+            <section className="chat-welcome">
+              <div className="welcome-genie-icon">
+                <Sparkles size={34} />
+              </div>
+
+              <h2>
+                Hungry, {firstName}?
+              </h2>
+
+              <p>
+                Tell me what you're craving.
+                I'll find food that fits your
+                preferences, budget and delivery time.
+              </p>
+
+              <div className="suggestion-grid">
+                {suggestions.map((suggestion) => {
+                  const Icon = suggestion.icon;
+
+                  return (
+                    <button
+                      type="button"
+                      key={suggestion.title}
+                      className="suggestion-card"
+                      disabled={busy}
+                      onClick={() =>
+                        onSend(suggestion.message)
+                      }
+                    >
+                      <span className="suggestion-icon">
+                        <Icon size={21} />
+                      </span>
+
+                      <strong>
+                        {suggestion.title}
+                      </strong>
+
+                      <span>
+                        {suggestion.description}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {messages.map((message) => (
+            <MessageBubble
+              key={message.id}
+              message={message}
+            />
+          ))}
+
+          {busy && (
+            <section
+              className="genie-working"
+              role="status"
+            >
+              <div className="genie-working-heading">
+                <LoaderCircle
+                  size={18}
+                  className="spinner"
+                />
+
+                <span>
+                  {statusMessage ||
+                    "Genie is working…"}
+                </span>
+              </div>
+
+              <ToolActivity
+                activities={activities}
+              />
+            </section>
+          )}
+
+          {approvalStatus && !busy && (
+            <ApprovalCard
+              status={approvalStatus}
+              disabled={busy}
+              onApprove={onApprove}
+              onDecline={onDecline}
+            />
+          )}
+
+          {error && (
+            <div
+              className="dashboard-error"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+
+          <div ref={bottomRef} />
+        </div>
+      </div>
+
+      <footer className="chat-composer-area">
+        <form
+          className="chat-composer"
+          onSubmit={(event) => {
+            event.preventDefault();
+
+            submitMessage();
+          }}
+        >
+          <textarea
+            ref={inputRef}
+            value={draft}
+            rows={2}
+            maxLength={2000}
+            placeholder="Ask Genie about food, your cart or an order…"
+            aria-label="Message Genie"
+            disabled={busy}
+            onChange={(event) =>
+              setDraft(event.target.value)
+            }
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+
+                submitMessage();
+              }
+            }}
+          />
+
+          <button
+            type="submit"
+            className="chat-send-button"
+            aria-label="Send message"
+            disabled={
+              busy || !draft.trim()
+            }
+          >
+            {busy ? (
+              <LoaderCircle
+                size={21}
+                className="spinner"
+              />
+            ) : (
+              <ArrowUp size={23} />
+            )}
+          </button>
+        </form>
+
+        <div className="chat-composer-note">
+          <span>
+            Orders require your confirmation.
+          </span>
+
+          <span>
+            {draft.length}/2000
+          </span>
+        </div>
+      </footer>
+    </main>
+  );
+}
