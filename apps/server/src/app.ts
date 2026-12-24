@@ -60,8 +60,18 @@ const clientUrl =
 // APPLICATION SECURITY
 // =====================================================
 
+// Trust the immediate reverse proxy when deployed on Render.
+if (
+  isProduction &&
+  process.env.RENDER === "true"
+) {
+  app.set("trust proxy", 1);
+}
+
+// Disable Express framework identification.
 app.disable("x-powered-by");
 
+// Apply HTTP security headers.
 app.use(helmet());
 
 // =====================================================
