@@ -21,7 +21,8 @@
     "eval:genie": "npm run build && node evals/run-evals.mjs",
     "db:generate": "prisma generate",
     "db:seed:cloud": "tsx src/scripts/seed.ts --cloud",
-    "db:migrate:cloud": "prisma migrate deploy --config prisma.cloud.config.ts"
+    "db:migrate:cloud": "prisma migrate deploy --config prisma.cloud.config.ts",
+    "test:agent-features": "npm run build && node --test tests/agent-preferences-tracking.integration.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.6.0",

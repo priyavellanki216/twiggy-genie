@@ -913,7 +913,9 @@ export default function GenieDashboard({
         onLogout={onLogout}
       />
 
-      <ChatPanel
+            <ChatPanel
+        webToken={webToken}
+
         customerName={customer.name}
 
         messages={messages}

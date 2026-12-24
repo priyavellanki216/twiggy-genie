@@ -1,3 +1,12 @@
+import {
+  getCustomerPreferences,
+  parsePreferenceIntent,
+} from "./agent-preferences.js";
+
+import {
+  getAgentConfig,
+} from "./agent.config.js";
+
 import { randomUUID } from "node:crypto";
 
 import { z } from "zod";
@@ -159,6 +168,11 @@ function dishSimilarity(
 
 type CartIntent =
   | {
+      action: "USUAL";
+
+      add: boolean;
+    }
+  | {
       action: "ADD_OPTION";
       option: number;
     }
@@ -285,6 +299,21 @@ export function parseCartIntent(
   // LESS-SPICY REPLACEMENT
   // ===================================================
 
+
+    // ===================================================
+  // PAST ORDER PREFERENCES
+  // ===================================================
+
+  const preference =
+    parsePreferenceIntent(text);
+
+  if (preference) {
+    return {
+      action: "USUAL",
+
+      add: preference === "ADD_USUAL",
+    };
+  }
   const lessSpicy = text.match(
     /^(?:swap|replace) (?:the |my )?(.{1,80}?) (?:for|with) (?:something|a dish|an option)(?: that is)? (?:less spicy|milder)$/
   );
@@ -514,8 +543,8 @@ export async function handleAgentCart(
     trace: [...trace],
   });
 
-  // Verify the authenticated customer and conversation.
-  await createAgentContext(
+    // Verify the authenticated customer and conversation.
+  const cartContext = await createAgentContext(
     options.token,
     options.conversationId
   );
@@ -632,6 +661,188 @@ export async function handleAgentCart(
   // ===================================================
   // SELECT FROM PREVIOUS VERIFIED RECOMMENDATIONS
   // ===================================================
+
+    // ===================================================
+  // G2 — PAST ORDER PREFERENCE MEMORY
+  // ===================================================
+
+  if (intent.action === "USUAL") {
+    const preferences =
+      await getCustomerPreferences(
+        cartContext.identity.userId
+      );
+
+    if (preferences.favourites.length === 0) {
+      return reply(
+        "I don't have a delivered order to learn " +
+          "your preferences from yet. " +
+          "What would you like to eat?",
+        "CLARIFICATION_REQUIRED"
+      );
+    }
+
+    const menus = new Map<
+      string,
+      z.infer<
+        typeof replacementMenuSchema
+      >["dishes"]
+    >();
+
+    const menuLimit = Math.min(
+      3,
+      getAgentConfig().maxToolCalls
+    );
+
+    for (
+      const favourite of preferences.favourites
+    ) {
+      const restaurantId =
+        favourite.restaurantId;
+
+      if (!menus.has(restaurantId)) {
+        if (menus.size >= menuLimit) {
+          continue;
+        }
+
+        // Revalidate the current restaurant menu
+        // through the same authenticated MCP tool.
+
+        const menu = await runTool(
+          "get_menu",
+
+          () =>
+            executeReadOnlyAgentTool(
+              options.token,
+              {
+                id: randomUUID(),
+
+                name: "get_menu",
+
+                arguments: {
+                  restaurantId,
+                },
+              }
+            )
+        );
+
+        if (!menu.success) {
+          menus.set(restaurantId, []);
+          continue;
+        }
+
+        const validated =
+          replacementMenuSchema.safeParse(
+            menu.data
+          );
+
+        if (!validated.success) {
+          menus.set(restaurantId, []);
+          continue;
+        }
+
+        menus.set(
+          restaurantId,
+          validated.data.dishes
+        );
+      }
+
+      const dish = menus
+        .get(restaurantId)
+        ?.find(
+          (item) =>
+            item.id === favourite.dishId
+        );
+
+      if (!dish) {
+        continue;
+      }
+
+      const allergens =
+        dish.allergens.length > 0
+          ? dish.allergens
+              .map((item) =>
+                item.replaceAll("_", " ")
+              )
+              .join(", ")
+          : "None listed";
+
+      const recommendation = [
+        "Your usual favourite",
+
+        "",
+
+        `${dish.name} — ${favourite.restaurantName}`,
+
+        `Ordered ${favourite.orderCount} time(s) ` +
+          `in your last ${preferences.deliveredOrders} ` +
+          "delivered order(s).",
+
+        "",
+
+        `Current price: ₹${dish.price}`,
+
+        `Spice level: ${dish.spiceLevel}/5`,
+
+        `Estimated delivery: ${dish.etaMinutes} minutes`,
+
+        `Listed allergens: ${allergens}`,
+
+        "",
+
+        "Cross-contact information is unavailable.",
+
+        "",
+
+        'Would you like one portion? ' +
+          'Reply "Add my usual" to add it to your cart.',
+      ].join("\n");
+
+      // Recommendations never modify the cart.
+
+      if (!intent.add) {
+        return reply(recommendation);
+      }
+
+      // A separate customer action is required.
+      // Reject stale or changed recommendations.
+
+      const previousAssistant =
+        options.history.at(-1);
+
+      if (
+        previousAssistant?.role !== "assistant" ||
+        previousAssistant.content.trim() !==
+          recommendation.trim()
+      ) {
+        return reply(
+          recommendation,
+          "CLARIFICATION_REQUIRED"
+        );
+      }
+
+      // Reuse existing authorised cart mutation.
+
+      return mutate(
+        {
+          action: "ADD",
+
+          dishId: dish.id,
+
+          quantity: 1,
+        },
+
+        `Added one ${dish.name} from ` +
+          `${favourite.restaurantName} to your cart.`
+      );
+    }
+
+    return reply(
+      "I couldn't verify an eligible favourite " +
+        "on the current menus. " +
+        "Would you like fresh recommendations?",
+      "CLARIFICATION_REQUIRED"
+    );
+  }
 
   if (intent.action === "ADD_OPTION") {
     const previousAssistant =

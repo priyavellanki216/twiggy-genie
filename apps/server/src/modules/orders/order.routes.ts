@@ -1,3 +1,8 @@
+import {
+  prisma,
+} from "../../lib/prisma.js";
+
+
 import { Router } from "express";
 
 import type {
@@ -34,6 +39,202 @@ import {
 export const orderRouter = Router();
 
 orderRouter.use(requireWebAuth);
+
+// =====================================================
+// G3 — AUTHENTICATED LIVE ORDER TRACKING
+// =====================================================
+
+orderRouter.get(
+  "/:orderId/events",
+
+  async (req, res) => {
+    const auth =
+      res.locals.auth as AuthSession;
+
+    const orderId = z.uuid().safeParse(
+      req.params.orderId
+    );
+
+    if (!orderId.success) {
+      res.status(400).json({
+        success: false,
+
+        error: {
+          code: "INVALID_ORDER_ID",
+
+          message:
+            "Invalid order identifier.",
+        },
+      });
+
+      return;
+    }
+
+    let closed = false;
+
+    let timer:
+      | NodeJS.Timeout
+      | undefined;
+
+    let lastStatus = "";
+
+    // Release resources when the customer disconnects.
+
+    res.once("close", () => {
+      closed = true;
+
+      if (timer) {
+        clearTimeout(timer);
+      }
+    });
+
+    async function sendUpdate(): Promise<void> {
+      if (closed) {
+        return;
+      }
+
+      try {
+        // Recheck customer ownership and session
+        // validity throughout the stream.
+
+        const order = await prisma.order.findFirst({
+          where: {
+            id: orderId.data,
+
+            userId: auth.userId,
+
+            user: {
+              isActive: true,
+
+              isEvalUser: false,
+
+              accessTokens: {
+                some: {
+                  id: auth.tokenId,
+
+                  type: "WEB",
+
+                  revokedAt: null,
+
+                  expiresAt: {
+                    gt: new Date(),
+                  },
+                },
+              },
+            },
+          },
+
+          select: {
+            id: true,
+
+            status: true,
+          },
+        });
+
+        if (closed) {
+          return;
+        }
+
+        if (!order) {
+          if (!res.headersSent) {
+            res.status(404).json({
+              success: false,
+
+              error: {
+                code: "ORDER_NOT_FOUND",
+
+                message:
+                  "The requested order is unavailable.",
+              },
+            });
+          } else {
+            res.end(
+              "event: stop\ndata: {}\n\n"
+            );
+          }
+
+          return;
+        }
+
+        if (!res.headersSent) {
+          res.set({
+            "Content-Type":
+              "text/event-stream",
+
+            "Cache-Control":
+              "no-store, no-transform",
+
+            "X-Accel-Buffering":
+              "no",
+          });
+
+          res.flushHeaders();
+        }
+
+        // Send only changed order statuses.
+
+        if (order.status !== lastStatus) {
+          lastStatus = order.status;
+
+          res.write(
+            `data: ${JSON.stringify({
+              id: order.id,
+
+              status: order.status,
+
+              timestamp:
+                new Date().toISOString(),
+            })}\n\n`
+          );
+        } else {
+          // Keep the connection alive.
+          res.write(": keepalive\n\n");
+        }
+
+        // Terminal orders need no additional updates.
+
+        if (
+          order.status === "DELIVERED" ||
+          order.status === "CANCELLED"
+        ) {
+          res.end();
+
+          return;
+        }
+
+        if (!closed) {
+          timer = setTimeout(
+            () => {
+              void sendUpdate();
+            },
+            4000
+          );
+        }
+      } catch {
+        if (closed) {
+          return;
+        }
+
+        if (!res.headersSent) {
+          res.status(503).json({
+            success: false,
+
+            error: {
+              code: "TRACKING_UNAVAILABLE",
+
+              message:
+                "Live tracking is temporarily unavailable.",
+            },
+          });
+        } else {
+          res.end();
+        }
+      }
+    }
+
+    await sendUpdate();
+  }
+);
 
 // POST /api/orders/preview
 orderRouter.post("/preview", async (req, res) => {

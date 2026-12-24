@@ -1599,3 +1599,114 @@
     font-size: 19px;
   }
 }
+
+/* =========================================
+   LIVE ORDER TRACKING
+   ========================================= */
+
+.live-order-tracker {
+  width: min(100%, 420px);
+  margin: 18px 0;
+  padding: 20px;
+  box-sizing: border-box;
+  background: #fffaf5;
+  border: 1px solid #f3dfce;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(91, 47, 12, 0.04);
+}
+
+.live-order-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.live-order-heading strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #29221d;
+}
+
+.live-order-heading span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #16754d;
+  background: #e9f8ef;
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+
+.live-order-reference {
+  margin: 8px 0 20px;
+  font-size: 13px;
+  color: #75685f;
+}
+
+.live-order-stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  position: relative;
+  color: #81776e;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.live-order-stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 41px;
+  width: 2px;
+  height: 18px;
+  background: #e8dfd7;
+}
+
+.live-order-stage.completed:not(:last-child)::after {
+  background: #6ec99a;
+}
+
+.live-stage-icon {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eee9e4;
+  color: #81776e;
+}
+
+.live-order-stage.completed {
+  color: #16754d;
+}
+
+.live-order-stage.completed .live-stage-icon {
+  background: #def5e7;
+  color: #16754d;
+}
+
+.live-order-stage.active {
+  color: #c94309;
+  font-weight: 700;
+}
+
+.live-order-stage.active .live-stage-icon {
+  background: #ffe5d5;
+  color: #d94a0c;
+  box-shadow: 0 0 0 4px #fff0e5;
+}
+
+.live-order-cancelled {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px;
+  color: #b42318;
+  background: #fff0ed;
+  border-radius: 12px;
+  font-weight: 600;
+}

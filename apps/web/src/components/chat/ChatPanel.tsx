@@ -1,3 +1,5 @@
+import LiveOrderTracker from "../orders/LiveOrderTracker";
+
 import {
   useEffect,
   useRef,
@@ -28,6 +30,7 @@ import type {
 } from "../../types/chat";
 
 interface ChatPanelProps {
+      webToken: string;
   customerName: string;
 
   messages: ChatMessage[];
@@ -102,6 +105,7 @@ const suggestions = [
 ];
 
 export default function ChatPanel({
+    webToken,
   customerName,
   messages,
   activities,
@@ -116,7 +120,20 @@ export default function ChatPanel({
   onOpenSidebar,
   onOpenCart,
 }: ChatPanelProps) {
-  const [draft, setDraft] = useState("");
+
+      // Track the most recently referenced order
+  // in the current conversation.
+
+  const trackedOrderId = [...messages]
+    .reverse()
+    .find(
+      (message) =>
+        message.role === "assistant" &&
+        Boolean(message.orderId)
+    )
+    ?.orderId;
+
+    const [draft, setDraft] = useState("");
 
   const bottomRef =
     useRef<HTMLDivElement>(null);
@@ -268,6 +285,14 @@ export default function ChatPanel({
               message={message}
             />
           ))}
+
+            {trackedOrderId && (
+            <LiveOrderTracker
+              key={trackedOrderId}
+              orderId={trackedOrderId}
+              token={webToken}
+            />
+          )}
 
           {busy && (
             <section
