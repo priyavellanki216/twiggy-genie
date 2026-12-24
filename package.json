@@ -28,7 +28,8 @@
     "lint:web": "npm run lint --workspace=@twiggy/web",
     "preview:web": "npm run preview --workspace=@twiggy/web",
     "build": "npm run build:server && npm run build:web",
-    "typecheck": "npm run typecheck:server && npm run typecheck:web"
+    "typecheck": "npm run typecheck:server && npm run typecheck:web",
+    "eval:genie": "npm run eval:genie --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"
