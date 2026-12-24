@@ -731,6 +731,21 @@ export async function handleAgentCart(
       );
     }
 
+     // Preserve the quantity requested during discovery.
+    const requestedQuantity =
+      discovery.quantity ?? 1;
+
+    if (
+      !Number.isInteger(requestedQuantity) ||
+      requestedQuantity < 1 ||
+      requestedQuantity > 99
+    ) {
+      return reply(
+        "Please specify a valid quantity between 1 and 99.",
+        "CLARIFICATION_REQUIRED"
+      );
+    }
+
     return mutate(
       {
         action: "ADD",
@@ -798,11 +813,40 @@ export async function handleAgentCart(
     );
   }
 
-  // ===================================================
-  // EMPTY CART
+     // ===================================================
+  // EMPTY CART AND AMBIGUOUS QUANTITY REQUESTS
   // ===================================================
 
   if (cart.items.length === 0) {
+    // A quantity change requires an identified dish.
+    // Ask one clarifying question when no dish exists.
+
+    if (intent.action === "UPDATE") {
+      if (
+        !Number.isInteger(intent.quantity) ||
+        intent.quantity < 1 ||
+        intent.quantity > 100
+      ) {
+        return reply(
+          "Please choose a quantity between 1 and 100.",
+          "CLARIFICATION_REQUIRED"
+        );
+      }
+
+      const quantity = intent.quantity;
+
+      const portionLabel =
+        quantity === 1
+          ? "portion"
+          : "portions";
+
+      return reply(
+        `Your cart is empty. Which dish would you like ` +
+          `${quantity} ${portionLabel} of?`,
+        "CLARIFICATION_REQUIRED"
+      );
+    }
+
     return reply(
       "Your cart is empty."
     );

@@ -75,13 +75,19 @@ export async function createAgentContext(
         revokedAt: true,
 
         user: {
-          select: {
-            isActive: true,
+  select: {
+    isActive: true,
 
-            isEvalUser: true,
-          },
-        },
+    isEvalUser: true,
+
+    profile: {
+      select: {
+        allergens: true,
       },
+    },
+      },
+    },
+   },
     });
 
   if (
@@ -228,6 +234,9 @@ export async function createAgentContext(
     identity,
 
     executionContext,
+
+    savedAllergens:
+      session.user.profile?.allergens ?? [],
 
     approvalContext,
 

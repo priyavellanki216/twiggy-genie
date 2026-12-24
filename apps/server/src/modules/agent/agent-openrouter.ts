@@ -378,21 +378,73 @@ export class OpenRouterProvider
       );
     }
 
-    let rawResponse: unknown;
+        let rawResponse: unknown;
 
     try {
       rawResponse = await response.json();
     } catch {
+      console.warn(
+        "[OpenRouter] Unreadable JSON response",
+        {
+          status: response.status,
+
+          contentType:
+            response.headers.get(
+              "content-type"
+            ),
+        }
+      );
+
       throw new OpenRouterError(
         "INVALID_AI_RESPONSE",
         "The AI provider returned an unreadable response."
       );
     }
 
+    const providerFailure = z.object({
+      error: z.object({
+        code: z.union([
+          z.string(),
+          z.number(),
+        ]).optional(),
+      }),
+    }).safeParse(rawResponse);
+
+    if (providerFailure.success) {
+      console.warn(
+        "[OpenRouter] Provider error envelope",
+        {
+          status: response.status,
+
+          hasErrorCode:
+            providerFailure.data.error.code !==
+            undefined,
+        }
+      );
+
+      throw new OpenRouterError(
+        "AI_PROVIDER_ERROR",
+        "The AI provider could not complete the request."
+      );
+    }
+
     const validated =
-      providerResponseSchema.safeParse(rawResponse);
+      providerResponseSchema.safeParse(
+        rawResponse
+      );
 
     if (!validated.success) {
+      console.warn(
+        "[OpenRouter] Response validation failed",
+        validated.error.issues
+          .slice(0, 5)
+          .map((issue) => ({
+            path: issue.path.join("."),
+
+            code: issue.code,
+          }))
+      );
+
       throw new OpenRouterError(
         "INVALID_AI_RESPONSE",
         "The AI response failed validation."

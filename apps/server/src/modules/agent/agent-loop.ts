@@ -1,4 +1,8 @@
 import {
+  getAgentGuardrailReply,
+} from "./agent-guardrails.js";
+
+import {
   handleAgentOrders,
 } from "./agent-orders.js";
 
@@ -670,10 +674,62 @@ export async function runAgentLoop(
     // ===================================================
   // DETERMINISTIC DISCOVERY FOR EXPLICIT CONSTRAINTS
   // ===================================================
+     // ===================================================
+  // DETERMINISTIC CUSTOMER SAFETY AND CLARIFICATION
+  // ===================================================
+
+  const guardrailReply =
+    getAgentGuardrailReply(
+      customerMessage,
+      context.savedAllergens
+    );
+
+  if (guardrailReply) {
+    checkCancellation(options.signal);
+
+    await saveConversationTurn(
+      context.identity,
+      {
+        customerMessage,
+
+        assistantMessage:
+          guardrailReply.message,
+
+        toolsUsed,
+      }
+    );
+
+    const metrics = calculateMetrics(
+      started,
+      0,
+      usage,
+      trace
+    );
+
+    metrics.totalTokens = 0;
+
+    metrics.totalCostUsd = 0;
+
+    return {
+      conversationId:
+        context.identity.conversationId,
+
+      message: guardrailReply.message,
+
+      status: guardrailReply.status,
+
+      toolsUsed,
+
+      metrics,
+    };
+  }
+
+
 
   const discovery = parseDiscovery(
     customerMessage
   );
+
 
   if (discovery) {
     checkCancellation(options.signal);
