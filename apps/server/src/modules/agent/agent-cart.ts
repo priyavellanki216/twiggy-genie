@@ -942,7 +942,7 @@ export async function handleAgentCart(
       );
     }
 
-     // Preserve the quantity requested during discovery.
+    // Preserve the quantity requested during discovery.
     const requestedQuantity =
       discovery.quantity ?? 1;
 
@@ -957,16 +957,21 @@ export async function handleAgentCart(
       );
     }
 
+    const additionMessage =
+      requestedQuantity === 1
+        ? `Added ${selected.name} to your cart.`
+        : `Added ${requestedQuantity} portions of ${selected.name} to your cart.`;
+
     return mutate(
       {
         action: "ADD",
 
         dishId: selected.id,
 
-        quantity: 1,
+        quantity: requestedQuantity,
       },
 
-      `Added ${selected.name} to your cart.`
+      additionMessage
     );
   }
 
