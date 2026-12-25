@@ -34,6 +34,168 @@ starts.
 Orders are simulated. No real purchase, payment or delivery occurs.
 
 ---
+## Reviewer access and test logins
+
+### Public application
+
+[Launch Twiggy Genie](https://twiggy-genie-xp3m.onrender.com)
+
+The application supports self-service registration. Each reviewer can
+create an independent test account with an isolated profile, cart,
+conversation history and simulated orders.
+
+### Create a test account
+
+1. Open the public application in an incognito browser window.
+2. Select **Create account**.
+3. Enter a name and a unique test email address.
+4. Choose a password containing 15 to 128 characters.
+5. Complete the dietary profile.
+6. Enter a fictional delivery address.
+7. Open the Genie dashboard.
+
+Suggested test profile:
+
+| Field | Suggested value |
+|---|---|
+| Name | Twiggy Reviewer |
+| Email | A unique reviewer-controlled email |
+| Password | A unique password of 15 to 128 characters |
+| City | Bengaluru |
+| Dietary preference | Vegetarian |
+| Allergens | Peanut |
+| Default budget | ₹500 |
+| Address label | Home |
+| Delivery address | Example Apartment 101, Main Road |
+
+After registration, sign out and sign back in using the same
+credentials to verify account persistence.
+
+No shared passwords or production credentials are published in
+this repository.
+
+### Suggested reviewer conversation
+
+Send the following messages one at a time.
+
+```text
+Find spicy vegetarian food under 300 rupees that arrives within 30 minutes. I am allergic to peanuts.
+```
+
+```text
+Add option 1
+```
+
+```text
+Make it two
+```
+
+```text
+Show my cart
+```
+
+```text
+Checkout
+```
+
+Review the restaurant, quantity, total, delivery estimate and
+budget warning before responding.
+
+```text
+No
+```
+
+The checkout should be declined and the cart should remain intact.
+
+To demonstrate simulated order placement, request checkout again
+and explicitly approve the displayed preview.
+
+### Additional demonstration scenarios
+
+| Scenario | Customer message | Expected behaviour |
+|---|---|---|
+| Food discovery | Find spicy vegetarian food under 300 | Filter eligible dishes |
+| Quantity editing | Make it two | Update the cart quantity when the target is clear |
+| Ambiguous request | Something nice | Ask for clarification |
+| Cart inspection | Show my cart | Display current items and total |
+| Checkout | Checkout | Present an order preview |
+| Rejection | No | Decline pending approval |
+| Tracking | Track my latest order | Retrieve the customer's order status |
+| Preference memory | What is my usual? | Use eligible delivered-order history or ask for clarification |
+| Favourite addition | Add my usual | Add an eligible remembered favourite when available |
+
+### Automated evaluator access
+
+Automated clients can create a fresh evaluation customer using:
+
+```http
+POST /api/eval/token
+Content-Type: application/json
+```
+
+```json
+{
+  "diet": "veg",
+  "allergens": ["peanut"],
+  "city": "Bengaluru",
+  "budget": 500
+}
+```
+
+The response contains a bearer token.
+
+```json
+{
+  "token": "<generated-evaluation-token>"
+}
+```
+
+Use the generated token when connecting to the remote MCP endpoint.
+
+```http
+Authorization: Bearer <generated-evaluation-token>
+```
+
+The evaluation customer is created with a simulated delivery address
+and an independent cart.
+
+Supported dietary values:
+
+- `veg`
+- `jain`
+- `eggetarian`
+- `nonveg`
+
+Supported cities:
+
+- Bengaluru
+- Mumbai
+- Delhi
+- Hyderabad
+- Chennai
+- Pune
+
+Supported allergen identifiers:
+
+- `peanut`
+- `tree_nut`
+- `dairy`
+- `gluten`
+- `soy`
+- `egg`
+- `shellfish`
+
+Evaluation tokens are intended for automated testing and MCP access.
+Keep generated tokens private.
+
+### Hosting considerations
+
+The public application runs on a free Render instance. Initial
+requests after inactivity may experience a cold-start delay.
+
+All orders are simulated. No real payment or delivery occurs.
+
+---
 
 ## Example interaction
 
@@ -1162,20 +1324,149 @@ or repository commits.
 
 ## AI assistance disclosure
 
-AI-assisted development was used for implementation guidance,
-debugging, test design, documentation and evaluation review.
+AI-assisted development was used during the design,
+implementation, debugging, testing and documentation of
+Twiggy Genie.
 
-The application integrates OpenRouter for supported model-backed
+ChatGPT provided development assistance throughout the project.
+
+The application also integrates OpenRouter for model-backed
 conversations and uses deterministic application logic for
 supported commerce workflows.
 
-The reported evaluation results are based on recorded executions.
+Development assistance and runtime model usage are documented
+separately below.
+
+### AI usage log
+
+| Development area | AI assistance | Validation |
+|---|---|---|
+| Problem analysis | Requirement decomposition and implementation planning | Compared with the assignment contract |
+| System architecture | Service boundaries, MCP integration and database design | Reviewed through implementation and integration testing |
+| Authentication | Registration, login, token handling and customer isolation | Authentication and isolation tests |
+| Database | Prisma modelling, migrations and catalogue import | Migration execution and dataset verification |
+| Commerce backend | Search filters, eligibility, cart operations and order lifecycle | API and integration tests |
+| MCP server | Tool schemas, authentication and Streamable HTTP integration | Official MCP Inspector verification |
+| Agent orchestration | Tool execution, conversation management and structured responses | Agent integration tests and recorded conversations |
+| Guardrails | Dietary restrictions, allergen checks and approval handling | Policy and commerce regression tests |
+| Frontend | React components, authentication forms, chat interface and cart panel | TypeScript checks, linting, builds and browser testing |
+| Preference memory | Delivered-order preference retrieval and revalidation | Cross-conversation integration testing |
+| Live tracking | Authenticated Server-Sent Events and order progress display | Simulator-driven integration testing and browser verification |
+| Evaluation | Evaluation runner design, metrics collection and result analysis | Recorded execution evidence |
+| Debugging | Error diagnosis and proposed code corrections | Regression tests and targeted verification |
+| Deployment | Render configuration, Neon integration and production troubleshooting | Public endpoint and commerce verification |
+| Documentation | README, architecture documentation and walkthrough preparation | Repository and documentation review |
+
+### Examples of AI-assisted debugging
+
+#### Quantity preservation
+
+During evaluation, a multi-turn ordering issue was identified.
+
+A customer requesting chicken biryani for two could select a
+recommended option and receive only one portion in the cart.
+
+The cart-selection implementation was corrected to preserve
+the quantity associated with the original discovery request.
+
+The corrected behaviour was verified through multi-turn evaluation
+and a public deployment test.
+
+The production verification demonstrated:
+
+- Two requested portions.
+- Two portions added to the cart.
+- A total of ₹572 for two ₹286 portions.
+- A ₹72 warning above the ₹500 default budget.
+- Explicit checkout approval.
+- Checkout rejection with both portions retained.
+
+#### Reverse proxy configuration
+
+Production logs identified an Express rate-limiting configuration
+issue involving forwarded client addresses.
+
+The application was updated to trust the immediate reverse proxy
+when running in the configured Render production environment.
+
+#### Registration validation
+
+A comparison of frontend and backend validation identified
+inconsistent password length requirements.
+
+The frontend registration form was updated to match the backend
+requirement of 15 to 128 characters.
+
+The updated frontend passed TypeScript validation, linting and
+production build checks.
+
+### Runtime AI usage
+
+The runtime supports OpenRouter-compatible language models for
+natural-language interpretation and tool calling.
+
+Supported deterministic commerce workflows can execute without
+requesting a language-model completion.
+
+The agent is designed to:
+
+- Use authenticated MCP tools for supported operations.
+- Preserve explicit customer constraints.
+- Request clarification when required.
+- Use persisted conversation context.
+- Present checkout previews.
+- Require explicit approval before order placement.
+- Respect application-enforced dietary and allergen policies.
+- Avoid exposing authentication credentials to the model.
+
+Sensitive commerce operations are validated by application code.
+
+### Evaluation transparency
+
+The primary automated evaluation contains 40 supplied intent
+records.
+
+| Metric | Recorded result |
+|---|---:|
+| Attempted cases | 40 |
+| Automated passes | 34 |
+| Cases requiring review | 6 |
+| Automated failures | 0 |
+| Execution errors | 0 |
+| Automated success rate | 85% |
+| Multi-turn cases | 28 |
+| Confirmed simulated orders | 17 |
+| Cases with observed constraint violations | 0 |
+| Average tool calls per case | 2.8 |
+| Average cumulative chat latency per case | 300.275 ms |
+| Reported provider tokens | 0 |
+| Reported provider cost | USD 0 |
+
+The recorded provider cost and token usage apply to the evaluated
+deterministic execution paths.
+
+Model-backed conversations can incur different latency, token
+usage and provider costs.
+
+The six cases requiring further review remain unresolved in the
+reported automated success rate.
+
 AI-assisted semantic assessment is identified separately from
 automated execution metrics.
 
----
+The evaluation results do not establish performance on unseen
+requests or the evaluator's hidden test cases.
 
-## Additional documentation
+### Human review and responsibility
+
+AI-generated suggestions were integrated into the project and
+checked through development tooling, local testing, recorded
+evaluations and production verification.
+
+The developer remains responsible for the submitted implementation,
+engineering decisions, documentation and reported limitations.
+
+---
 
 ## Additional documentation
 
@@ -1183,15 +1474,12 @@ automated execution metrics.
 |---|---|
 | [System architecture](./ARCHITECTURE.md) | Architecture diagrams, database design, agent execution and security decisions |
 | [Multi-turn evaluation report](./docs/evaluation/MULTITURN.md) | Automated task results, transaction verification and limitations |
-| [Evaluation report](./docs/evaluation/README.md) | Evaluation methodology, results, failure analysis and limitations |
-| [Official evaluation evidence](./docs/evaluation/official-results.json) | Recorded results for all 40 supplied intent records |
+| [Multi-turn evaluation results](./docs/evaluation/multiturn-results.json) | Individual execution records for the 40 supplied intent cases |
+| [Multi-turn evaluation summary](./docs/evaluation/multiturn-summary.json) | Aggregated success, latency, tool usage and cost metrics |
+| [Evaluation methodology](./docs/evaluation/README.md) | Evaluation methodology, earlier results, failure analysis and limitations |
+| [Official evaluation evidence](./docs/evaluation/official-results.json) | Recorded first-turn results for all 40 supplied intent records |
 | [MCP Inspector verification](./docs/verification/mcp-inspector.json) | Remote MCP initialization, tool discovery and authenticated cart execution |
 | [Technical walkthrough](./docs/WALKTHROUGH.md) | Demonstration sequence, engineering decisions and interview questions |
-
-- [Architecture and design decisions](./ARCHITECTURE.md)
-- [Evaluation methodology and results](./docs/evaluation/README.md)
-- [Evaluation evidence](./docs/evaluation/official-results.json)
-- [Demonstration walkthrough](./docs/WALKTHROUGH.md)
 
 ---
 
@@ -1202,3 +1490,5 @@ automated execution metrics.
 GitHub — [priyavellanki216](https://github.com/priyavellanki216)
 
 Project — [Twiggy Genie](https://github.com/priyavellanki216/twiggy-genie)
+
+Live application — [Open Twiggy Genie](https://twiggy-genie-xp3m.onrender.com)

@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// =====================================================
+// SHARED IDENTIFIERS
+// =====================================================
+
 const dishIdSchema = z.string().regex(/^D\d{4}$/);
 
 const quantitySchema = z.number()
@@ -7,13 +11,38 @@ const quantitySchema = z.number()
   .min(1)
   .max(100);
 
+// =====================================================
+// CART POLICY VIOLATIONS
+// =====================================================
+
 const violationSchema = z.object({
   code: z.string().min(1),
+
   message: z.string().min(1),
+
   allergens: z.array(z.string()).optional(),
 });
 
-// Individual cart item returned by the commerce service.
+// =====================================================
+// PORTABLE NULLABLE RESTAURANT NAME
+// =====================================================
+
+// Empty carts have no associated restaurant.
+//
+// The explicit union preserves string and null values.
+// min(0) preserves the original unrestricted string
+// semantics while giving the string branch its own
+// JSON Schema constraint.
+
+const nullableRestaurantNameSchema = z.union([
+  z.string().min(0),
+  z.null(),
+]);
+
+// =====================================================
+// CART ITEM OUTPUT
+// =====================================================
+
 const cartItemSchema = z.object({
   dishId: dishIdSchema,
 
@@ -29,55 +58,84 @@ const cartItemSchema = z.object({
 
   subtotal: z.number().int().nonnegative(),
 
-  vegType: z.enum(["veg", "egg", "nonveg"]),
+  vegType: z.enum([
+    "veg",
+    "egg",
+    "nonveg",
+  ]),
 
   jainFriendly: z.boolean(),
 
   allergens: z.array(z.string()),
 
-  spiceLevel: z.number().int().min(0).max(5),
+  spiceLevel: z.number()
+    .int()
+    .min(0)
+    .max(5),
 
-  prepMinutes: z.number().int().nonnegative(),
+  prepMinutes: z.number()
+    .int()
+    .nonnegative(),
 
   eligible: z.boolean(),
 
   violations: z.array(violationSchema),
 });
 
-// Shared output for view_cart and add_to_cart.
+// =====================================================
+// SHARED MCP CART OUTPUT
+// =====================================================
+
+// Used by both view_cart and add_to_cart.
+
 export const mcpCartOutputSchema = z.object({
   cartId: z.string().min(1),
 
-  version: z.number().int().nonnegative(),
+  version: z.number()
+    .int()
+    .nonnegative(),
 
   restaurantId: z.string()
     .regex(/^R\d{3}$/)
     .nullable(),
 
-  restaurantName: z.string().nullable(),
+  restaurantName: nullableRestaurantNameSchema,
 
   items: z.array(cartItemSchema),
 
-  distinctItems: z.number().int().nonnegative(),
+  distinctItems: z.number()
+    .int()
+    .nonnegative(),
 
-  totalQuantity: z.number().int().nonnegative(),
+  totalQuantity: z.number()
+    .int()
+    .nonnegative(),
 
   currency: z.literal("INR"),
 
-  totalAmount: z.number().int().nonnegative(),
+  totalAmount: z.number()
+    .int()
+    .nonnegative(),
 
-  defaultBudget: z.number().int().nonnegative(),
+  defaultBudget: z.number()
+    .int()
+    .nonnegative(),
 
   overBudget: z.boolean(),
 
-  budgetExcess: z.number().int().nonnegative(),
+  budgetExcess: z.number()
+    .int()
+    .nonnegative(),
 
   requiresDoubleApproval: z.boolean(),
 
   allItemsEligible: z.boolean(),
 });
 
-// Discoverable MCP input schema.
+// =====================================================
+// DISCOVERABLE MCP INPUT
+// =====================================================
+
 export const mcpCartInputSchema = z.object({
   action: z.enum([
     "ADD",
@@ -104,33 +162,56 @@ export const mcpCartInputSchema = z.object({
     ),
 }).strict();
 
-// Enforce the exact arguments permitted for each operation.
+// =====================================================
+// OPERATION-SPECIFIC VALIDATION
+// =====================================================
+
+// Each operation accepts only its permitted arguments.
+
 export const cartOperationSchema = z.discriminatedUnion(
   "action",
   [
+    // ADD
+
     z.object({
       action: z.literal("ADD"),
+
       dishId: dishIdSchema,
+
       quantity: quantitySchema.default(1),
     }).strict(),
 
+    // UPDATE
+
     z.object({
       action: z.literal("UPDATE"),
+
       dishId: dishIdSchema,
+
       quantity: quantitySchema,
     }).strict(),
 
+    // REMOVE
+
     z.object({
       action: z.literal("REMOVE"),
+
       dishId: dishIdSchema,
     }).strict(),
 
+    // REPLACE
+
     z.object({
       action: z.literal("REPLACE"),
+
       dishId: dishIdSchema,
+
       newDishId: dishIdSchema,
+
       quantity: quantitySchema.optional(),
     }).strict(),
+
+    // CLEAR
 
     z.object({
       action: z.literal("CLEAR"),
@@ -138,7 +219,15 @@ export const cartOperationSchema = z.discriminatedUnion(
   ]
 );
 
+// =====================================================
+// VIEW CART INPUT
+// =====================================================
+
 export const viewCartInputSchema = z.object({}).strict();
+
+// =====================================================
+// EXPORTED TYPES
+// =====================================================
 
 export type McpCartOutput = z.infer<
   typeof mcpCartOutputSchema

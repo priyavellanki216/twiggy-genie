@@ -157,9 +157,9 @@ export default function AuthPage({
         return;
       }
 
-      if (password.length < 8) {
+      if (password.length < 15 || password.length > 128) {
         setError(
-          "Use at least 8 characters for your password."
+          "Use between 15 and 128 characters for your password."
         );
 
         return;
