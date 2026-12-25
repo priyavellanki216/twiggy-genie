@@ -1,0 +1,63 @@
+{
+  "verificationDate": "2026-12-24",
+  "client": "Official MCP Inspector",
+  "clientVersion": "2.20.0",
+  "endpoint": "https://twiggy-genie-xp3m.onrender.com/mcp",
+  "transport": "Streamable HTTP",
+  "authentication": "Bearer",
+  "serverName": "twiggy-genie",
+  "serverVersion": "1.0.0",
+  "protocolVersion": "2025-11-25",
+  "totalTools": 8,
+  "tools": [
+    {
+      "name": "search_restaurants",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "get_menu",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "add_to_cart",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "view_cart",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "preview_order",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "place_order",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "track_order",
+      "inputSchema": true,
+      "outputSchema": true
+    },
+    {
+      "name": "cancel_order",
+      "inputSchema": true,
+      "outputSchema": true
+    }
+  ],
+  "schemaPortabilityErrors": 0,
+  "schemaPortabilityWarnings": 2,
+  "verificationMethod": "Recorded from successful Inspector CLI session",
+  "executedTool": "view_cart",
+  "executionSuccessful": true,
+  "observedCartQuantity": 0,
+  "observedCartAmount": 0,
+  "observedCurrency": "INR",
+  "observedDefaultBudget": 500
+}

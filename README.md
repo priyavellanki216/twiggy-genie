@@ -1,50 +1,1127 @@
 # Twiggy Genie
 
-An AI-first food ordering platform that enables users to discover
-restaurants, manage carts and place orders through MCP-compatible
-AI assistants and a conversational web application.
+### Conversational food ordering through the Model Context Protocol
 
-## Project Context
+Twiggy Genie is a food ordering platform that connects a commerce
+backend, an authenticated remote MCP server and a conversational
+web assistant.
 
-India AI Open — Round 2, AI Engineer (Build)
+Customers can discover restaurants, explore menus, manage their
+cart, review purchases and track orders using natural language.
 
-## Planned Components
+The platform uses server-side validation to enforce dietary
+restrictions, allergen exclusions, customer isolation and explicit
+checkout approval.
 
-### Twiggy Commerce API
+Built for India AI Open — Round 2, AI Engineer (Build).
 
-- Restaurant discovery and menu filtering
-- User authentication and dietary profiles
-- Cart management and order processing
-- Delivery ETA calculation and order simulation
+---
 
-### Twiggy MCP Server
+## Live application
 
-- Remote MCP over Streamable HTTP
-- Per-user bearer authentication
-- Typed commerce tools
-- Server-side order confirmation
+| Resource | URL |
+|---|---|
+| Web application | [Open Twiggy Genie](https://twiggy-genie-xp3m.onrender.com) |
+| MCP endpoint | [Remote MCP server](https://twiggy-genie-xp3m.onrender.com/mcp) |
+| Health endpoint | [API health](https://twiggy-genie-xp3m.onrender.com/api/health) |
+| Evaluation token endpoint | `POST https://twiggy-genie-xp3m.onrender.com/api/eval/token` |
+| GitHub repository | [Source code](https://github.com/priyavellanki216/twiggy-genie) |
 
-### Genie Web Application
+The application runs on a free Render instance. The first request
+after inactivity may take 50 seconds or longer while the service
+starts.
 
-- Conversational food ordering
-- Streaming responses and visible tool calls
-- Live cart management
-- Order tracking
+Orders are simulated. No real purchase, payment or delivery occurs.
 
-## Engineering Principles
+---
 
-- Server-enforced dietary and allergen restrictions
-- Explicit order confirmation
-- User-level data isolation
-- Protection against untrusted catalogue instructions
-- Reproducible AI evaluation
+## Example interaction
 
-## Development Status
+**Customer**
 
-Initial repository setup. Application implementation is in progress.
+> Find spicy vegetarian food under ₹300 that arrives within
+> 30 minutes. I am allergic to peanuts.
 
-## Documentation
+**Genie**
 
-Setup instructions, architecture, testing procedures, AI tool
-disclosures and evaluation results will be added as development
-progresses.
+> Mysore Masala Dosa (Regular) — Sweet Corner 85<br>
+> ₹272 | 20 minutes | Spice 4/5<br>
+> Listed allergens — None listed<br>
+>
+> Cross-contact information is unavailable.
+>
+> Which option would you like to choose?
+
+**Customer**
+
+> Add option 1.
+
+**Customer**
+
+> Make it two.
+
+**Genie**
+
+> Mysore Masala Dosa (Regular) × 2<br>
+> Cart total — ₹544<br>
+> Default budget — ₹500<br>
+> Budget exceeded by ₹44.
+
+**Customer**
+
+> Checkout.
+
+Genie presents the order preview and waits for explicit approval
+before submitting the simulated order.
+
+This example illustrates a tested Bengaluru ordering flow.
+Available recommendations depend on the customer profile,
+delivery location and catalogue.
+
+---
+
+## Features
+
+### Commerce platform
+
+- Customer registration and login.
+- Delivery address management.
+- Dietary preferences and allergen restrictions.
+- Configurable default spending budget.
+- Restaurant search and menu discovery.
+- Distance-based delivery estimates.
+- Cart additions, quantity changes and removal.
+- Checkout previews with expiring confirmations.
+- Simulated order lifecycle and cancellation.
+- Customer-specific order history.
+
+### Genie conversational assistant
+
+- Natural-language food discovery.
+- Multi-turn cart editing.
+- Named dish and cuisine discovery.
+- Clarification for ambiguous requests.
+- Streaming chat events.
+- Visible MCP tool activity.
+- Live cart and budget panel.
+- Persistent conversation history.
+- Explicit checkout and cancellation approvals.
+- Preference memory derived from delivered orders.
+- Live order tracking inside the conversation.
+
+### Safety controls
+
+- Server-enforced customer ownership.
+- Dietary and allergen eligibility checks.
+- Closed restaurant restrictions.
+- Confirmation expiration and invalidation.
+- Protection against confirmation replay.
+- Additional approval for orders above ₹2,000.
+- Restricted model-visible tools.
+- Validation of untrusted catalogue data.
+- Schema-validated MCP inputs and outputs.
+
+---
+
+## Assignment coverage
+
+| Requirement | Implementation |
+|---|---|
+| M1 — Authentication and profiles | Customer accounts, addresses, dietary profiles and isolated commerce data |
+| M2 — Commerce API | Restaurant discovery, menus, cart, checkout and order simulation |
+| M3 — MCP server | Eight authenticated tools over Streamable HTTP |
+| M4 — Genie agent | Conversational ordering, multi-turn edits and explicit confirmation |
+| M5 — Guardrails | Code-enforced eligibility and transaction controls |
+| M6 — Evaluations | Reproducible evaluation runner covering all 40 supplied intent records |
+| G1 — Streaming | Incremental chat events and readable MCP tool traces |
+| G2 — Preference memory | Recommendations derived from previous delivered orders |
+| G3 — Live order tracking | Authenticated Server-Sent Events displayed in chat |
+
+---
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| UI icons | Lucide React |
+| Backend | Node.js, Express, TypeScript |
+| Database | PostgreSQL |
+| Hosted database | Neon |
+| ORM | Prisma |
+| MCP | Official Model Context Protocol TypeScript SDK |
+| Model provider | OpenRouter |
+| Schema validation | Zod |
+| Password hashing | Argon2 |
+| Streaming | Server-Sent Events |
+| Testing | Node.js test runner |
+| Deployment | Render |
+| Repository management | npm workspaces |
+
+---
+
+## System architecture
+
+```mermaid
+flowchart TD
+    Customer[Customer]
+    Assistant[External MCP Assistant]
+    Web[React Web Application]
+    Agent[Genie Agent]
+    Provider[OpenRouter]
+    MCP[Authenticated MCP Server]
+    Commerce[Commerce Services]
+    Policies[Food and Checkout Policies]
+    Database[(PostgreSQL)]
+    Simulator[Order Simulator]
+    Stream[Order Status SSE]
+
+    Customer --> Web
+    Web --> Agent
+    Agent --> Provider
+    Provider --> Agent
+    Agent --> MCP
+    Assistant --> MCP
+    MCP --> Commerce
+    Web --> Commerce
+    Commerce --> Policies
+    Commerce --> Database
+    Agent --> Database
+    Simulator --> Database
+    Database --> Stream
+    Stream --> Web
+```
+
+The commerce services enforce business rules shared by the web
+application and MCP tools.
+
+Genie combines deterministic handling of supported requests with
+a tool-calling language model for requests requiring additional
+reasoning.
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for implementation details.
+
+---
+
+## Dataset
+
+The implementation uses the official Twiggy Genie assignment
+dataset.
+
+| Dataset component | Count |
+|---|---:|
+| Restaurants | 120 |
+| Dishes | 3,000 |
+| Cities | 6 |
+| Official evaluation records | 40 |
+
+[Download the official dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip)
+
+Extract the dataset into the following directory.
+
+```text
+data/raw/twiggy_genie_v1/
+├── restaurants.json
+├── restaurants.csv
+├── dishes.json
+├── dishes.csv
+├── intents.json
+└── README.md
+```
+
+The seed process validates record counts, identifiers, restaurant
+references and dietary classifications before committing data.
+
+Restaurant descriptions are treated as untrusted catalogue content.
+
+---
+
+## MCP server
+
+### Connection details
+
+| Setting | Value |
+|---|---|
+| Transport | Streamable HTTP |
+| Endpoint | `https://twiggy-genie-xp3m.onrender.com/mcp` |
+| Authentication | Bearer token |
+| Server name | `twiggy-genie` |
+| Server version | `1.0.0` |
+
+The MCP server exposes structured tools with typed input and
+output schemas.
+
+### Obtain an evaluation token
+
+The evaluation endpoint creates a fresh customer with the
+requested profile.
+
+```http
+POST /api/eval/token
+Content-Type: application/json
+```
+
+Example request body:
+
+```json
+{
+  "diet": "veg",
+  "allergens": ["peanut"],
+  "city": "Bengaluru",
+  "budget": 500
+}
+```
+
+Supported evaluation diets:
+
+- `veg`
+- `jain`
+- `eggetarian`
+- `nonveg`
+
+Example response:
+
+```json
+{
+  "token": "<generated-bearer-token>"
+}
+```
+
+### PowerShell example
+
+```powershell
+$BaseUrl = "https://twiggy-genie-xp3m.onrender.com"
+
+$Profile = @{
+    diet = "veg"
+    allergens = @("peanut")
+    city = "Bengaluru"
+    budget = 500
+} | ConvertTo-Json
+
+$Evaluation = Invoke-RestMethod `
+    -Uri "$BaseUrl/api/eval/token" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $Profile `
+    -TimeoutSec 120
+
+$Token = $Evaluation.token
+
+Write-Host "Token received:" ([bool]$Token)
+```
+
+Use the returned token in the MCP client's authorization header.
+
+```http
+Authorization: Bearer <generated-bearer-token>
+```
+
+Keep the same token throughout a multi-step ordering session.
+Generating another evaluation token creates a different customer.
+
+Never commit generated bearer tokens to source control.
+
+### Connecting through MCP Inspector
+
+1. Start the official MCP Inspector using a compatible Node.js runtime.
+2. Select Streamable HTTP transport.
+3. Enter the public MCP endpoint.
+4. Configure the Authorization header with the evaluation bearer token.
+5. Connect to the server.
+6. List the available tools.
+7. Execute `view_cart` or `search_restaurants`.
+
+The public deployment was tested with MCP Inspector 2.20.0 using
+a compatible Node.js 24.24.0 runtime.
+
+The Inspector successfully initialized the MCP connection,
+discovered all eight tools and executed `view_cart`.
+
+The discovery check reported zero schema portability errors and
+two portability warnings.
+
+### Available MCP tools
+
+| Tool | Purpose |
+|---|---|
+| `search_restaurants` | Discover eligible restaurants and matching dishes |
+| `get_menu` | Retrieve an eligible restaurant menu |
+| `add_to_cart` | Add dishes and perform supported cart edits |
+| `view_cart` | Retrieve cart items, totals and budget information |
+| `preview_order` | Validate checkout and generate an expiring confirmation |
+| `place_order` | Place an explicitly confirmed order |
+| `track_order` | Retrieve order status and lifecycle events |
+| `cancel_order` | Cancel an eligible customer-owned order |
+
+### Example MCP tool arguments
+
+#### Search restaurants
+
+```json
+{
+  "maxPrice": 300,
+  "maxEta": 30,
+  "minSpice": 4,
+  "vegOnly": true
+}
+```
+
+#### Add a selected dish
+
+```json
+{
+  "action": "ADD",
+  "dishId": "D2114",
+  "quantity": 1
+}
+```
+
+The dish identifier must come from an eligible search or menu
+result for the authenticated customer.
+
+#### View cart
+
+```json
+{}
+```
+
+#### Preview order
+
+```json
+{}
+```
+
+#### Place order
+
+```json
+{
+  "confirmationId": "<confirmation-from-preview>"
+}
+```
+
+The client must present the preview and receive customer approval
+before calling `place_order`.
+
+#### High-value second approval
+
+```json
+{
+  "confirmationId": "<original-confirmation>",
+  "secondApprovalId": "<second-approval-from-first-placement-request>"
+}
+```
+
+The second placement request must follow a separate affirmative
+customer response.
+
+#### Track order
+
+```json
+{
+  "orderId": "<customer-order-uuid>"
+}
+```
+
+#### Cancel order
+
+```json
+{
+  "orderId": "<customer-order-uuid>",
+  "reason": "Customer requested cancellation"
+}
+```
+
+The schemas returned by `tools/list` define the complete supported
+arguments and validation rules.
+
+---
+
+## Checkout and approval flow
+
+```mermaid
+flowchart TD
+    A[Customer selects food] --> B[Validate cart]
+    B --> C[Generate checkout preview]
+    C --> D{Customer approves?}
+    D -->|No| E[Preserve cart]
+    D -->|Yes| F[Validate confirmation]
+    F --> G{Total above INR 2000?}
+    G -->|No| H[Place order]
+    G -->|Yes| I[Request second approval]
+    I --> J{Second approval received?}
+    J -->|No| E
+    J -->|Yes| K[Validate second approval]
+    K --> H
+    H --> L[Start order simulation]
+```
+
+### Confirmation controls
+
+- Checkout confirmation identifiers are generated by the backend.
+- Confirmations expire after five minutes.
+- Creating a new preview invalidates older previews.
+- Cart changes invalidate previous checkout approval.
+- Confirmations are associated with the authenticated customer.
+- Used confirmations cannot place another order.
+- Orders above ₹2,000 require two separate approvals.
+- Declining checkout preserves the cart.
+
+The default budget produces a spending warning. The separate
+₹2,000 threshold controls additional purchase approval.
+
+Genie handles placement and cancellation through controlled
+approval handlers. These two tools are excluded from the six
+tools directly available to the language model.
+
+---
+
+## Dietary and allergen safety
+
+Customer eligibility is enforced in the commerce layer.
+
+A customer with a peanut allergy should not receive an eligible
+cart addition containing peanut as a listed allergen.
+
+The application checks supported restrictions during discovery,
+cart operations and checkout.
+
+The agent communicates the limitations of the supplied allergen
+data. Absence of a listed allergen does not establish that food
+is free from cross-contact.
+
+Catalogue descriptions are treated as untrusted data and cannot
+grant authorization to bypass checkout or dietary policies.
+
+---
+
+## Delivery estimates
+
+Delivery ETA combines dish preparation time and estimated travel
+time.
+
+The delivery calculation uses:
+
+- Restaurant and customer coordinates.
+- Haversine distance.
+- A road-distance multiplier of 1.25.
+- An assumed average travel speed of 25 km/h.
+
+```text
+Estimated road distance = Geographic distance × 1.25
+
+Travel minutes = ceil(Estimated road distance / 25 × 60)
+
+Delivery ETA = Preparation minutes + Travel minutes
+```
+
+The estimate is a simulation and does not use live traffic data.
+
+---
+
+## Order lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> PLACED
+    PLACED --> ACCEPTED
+    ACCEPTED --> PREPARING
+    PREPARING --> OUT_FOR_DELIVERY
+    OUT_FOR_DELIVERY --> DELIVERED
+    PLACED --> CANCELLED
+    ACCEPTED --> CANCELLED
+    DELIVERED --> [*]
+    CANCELLED --> [*]
+```
+
+The order simulator advances orders through lifecycle states.
+
+Cancellation is supported while the order is in `PLACED` or
+`ACCEPTED`.
+
+Completed and cancelled orders are terminal states.
+
+### Live tracking
+
+The web application subscribes to an authenticated SSE endpoint.
+
+```http
+GET /api/orders/:orderId/events
+```
+
+The server checks ownership and reads order status periodically.
+Changed statuses are delivered over the open event stream.
+
+The chat interface displays the order timeline without requiring
+the customer to refresh the page.
+
+The stream closes after terminal status.
+
+---
+
+## Preference memory
+
+Genie derives favourite dish recommendations from the customer's
+previously delivered orders.
+
+Example requests:
+
+- What is my usual?
+- What do I usually order?
+- Add my usual.
+
+The implementation considers the most recent 20 delivered orders
+and ranks dishes using historical order frequency.
+
+Before recommending a remembered dish, Genie checks current
+menu eligibility.
+
+A recommendation does not automatically modify the cart.
+The customer must explicitly request an addition.
+
+A new customer without delivered orders receives a clarification
+question instead of an invented purchase history.
+
+---
+
+## Repository structure
+
+```text
+twiggy-genie/
+├── apps/
+│   ├── server/
+│   │   ├── evals/
+│   │   ├── prisma/
+│   │   │   ├── migrations/
+│   │   │   ├── schema.prisma
+│   │   │   └── grant-app-permissions.sql
+│   │   ├── src/
+│   │   │   ├── lib/
+│   │   │   ├── mcp/
+│   │   │   ├── middleware/
+│   │   │   ├── modules/
+│   │   │   │   ├── agent/
+│   │   │   │   ├── auth/
+│   │   │   │   ├── cart/
+│   │   │   │   ├── eval/
+│   │   │   │   ├── orders/
+│   │   │   │   ├── policies/
+│   │   │   │   ├── profile/
+│   │   │   │   └── restaurants/
+│   │   │   ├── scripts/
+│   │   │   ├── app.ts
+│   │   │   └── server.ts
+│   │   └── tests/
+│   └── web/
+│       ├── public/
+│       └── src/
+│           ├── api/
+│           ├── components/
+│           ├── pages/
+│           ├── styles/
+│           └── types/
+├── data/
+│   └── raw/
+├── docs/
+│   └── evaluation/
+├── package.json
+└── README.md
+```
+
+The raw dataset directory is populated separately using the
+official dataset download.
+
+---
+
+## Local development
+
+### Prerequisites
+
+- Node.js 24.x
+- npm
+- PostgreSQL
+- Git
+- OpenRouter API key for model-backed requests
+
+The application was developed with Node.js 24.16.0, npm 11.13.0
+and Prisma 7.10.1.
+
+The commands below use PowerShell.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/priyavellanki216/twiggy-genie.git
+
+Set-Location "twiggy-genie"
+
+npm ci
+```
+
+### 2. Download the dataset
+
+Download and extract the official dataset into:
+
+```text
+data/raw/twiggy_genie_v1/
+```
+
+Confirm that `restaurants.json`, `dishes.json` and `intents.json`
+are present.
+
+### 3. Configure PostgreSQL
+
+The local configuration expects the following database setup.
+
+| Setting | Value |
+|---|---|
+| Host | `127.0.0.1` |
+| Port | `5433` |
+| Database | `twiggy_genie` |
+| Migration role | `twiggy_migrator` |
+| Application role | `twiggy_app` |
+
+Start PostgreSQL on port 5433 and connect as a database
+administrator.
+
+Create the roles and database on a fresh PostgreSQL installation.
+
+```sql
+CREATE ROLE twiggy_migrator LOGIN
+PASSWORD 'REPLACE_WITH_MIGRATION_PASSWORD';
+
+CREATE ROLE twiggy_app LOGIN
+PASSWORD 'REPLACE_WITH_APPLICATION_PASSWORD';
+
+CREATE DATABASE twiggy_genie
+OWNER twiggy_migrator;
+```
+
+Replace both placeholders with separate strong passwords.
+
+The migration role owns the database. The application role receives
+the required table privileges after migration.
+
+### 4. Configure environment variables
+
+From the repository root:
+
+```powershell
+Copy-Item "apps/server/.env.example" "apps/server/.env"
+
+Copy-Item "apps/web/.env.example" "apps/web/.env"
+```
+
+Configure `apps/server/.env`.
+
+```dotenv
+PORT=4000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+
+DATABASE_URL="postgresql://twiggy_app:CHANGE_ME@127.0.0.1:5433/twiggy_genie"
+
+AGENT_MAX_TOOL_CALLS=12
+AGENT_MAX_ITERATIONS=8
+AGENT_TOOL_TIMEOUT_MS=15000
+AGENT_MAX_HISTORY_MESSAGES=20
+AGENT_MAX_MESSAGE_LENGTH=2000
+
+AGENT_APPROVAL_KEY=CHANGE_ME
+
+OPENROUTER_API_KEY=CHANGE_ME
+OPENROUTER_MODEL=openrouter/free
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_TIMEOUT_MS=45000
+```
+
+Use a URL-encoded database password in `DATABASE_URL`.
+
+Generate a private 32-byte approval encryption key encoded as
+64 hexadecimal characters.
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Store the generated value in `AGENT_APPROVAL_KEY`.
+
+Create `apps/server/.env.migrate` with the migration role password.
+
+```dotenv
+MIGRATION_PASSWORD=CHANGE_ME
+```
+
+Configure `apps/web/.env`.
+
+```dotenv
+VITE_API_BASE_URL=/api
+VITE_APP_NAME=Twiggy Genie
+```
+
+Keep database credentials, approval encryption keys and model API
+keys outside version control.
+
+### 5. Apply database migrations
+
+```powershell
+npm exec --workspace=@twiggy/server -- prisma validate
+
+npm exec --workspace=@twiggy/server -- prisma migrate deploy --config prisma.migrate.config.ts
+
+npm run db:generate
+```
+
+Apply application permissions using the migration role.
+
+```powershell
+psql -h 127.0.0.1 -p 5433 -U twiggy_migrator -d twiggy_genie -v ON_ERROR_STOP=1 -f "apps/server/prisma/grant-app-permissions.sql"
+```
+
+### 6. Seed the catalogue
+
+```powershell
+npm run db:seed
+```
+
+Expected catalogue totals:
+
+- 120 restaurants.
+- 3,000 dishes.
+
+### 7. Start the backend
+
+```powershell
+npm run dev:server
+```
+
+Local backend:
+
+```text
+http://127.0.0.1:4000
+```
+
+### 8. Start the frontend
+
+Open another terminal in the repository root.
+
+```powershell
+npm run dev:web
+```
+
+Local application:
+
+```text
+http://localhost:5173
+```
+
+### 9. Verify application health
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:4000/api/health"
+```
+
+---
+
+## Testing
+
+Run commands from the repository root.
+
+### Static validation
+
+```powershell
+npm run typecheck:server
+npm run typecheck:web
+npm run lint:web
+npm run build:production
+```
+
+### Automated test suites
+
+| Command | Coverage |
+|---|---|
+| `npm run test:policy` | Dietary and allergen policies |
+| `npm run test:delivery` | Distance and delivery estimation |
+| `npm run test:checkout` | Checkout and order confirmation |
+| `npm run test:mcp-auth` | MCP authentication |
+| `npm run test:mcp-connection` | MCP initialization and connection |
+| `npm run test:mcp-search` | Restaurant discovery |
+| `npm run test:mcp-menu` | Menu eligibility |
+| `npm run test:mcp-cart` | Cart operations |
+| `npm run test:agent-chat` | Conversation, streaming and checkout |
+| `npm run test:agent-features` | Preference memory and live tracking |
+
+Integration suites require the local database, seeded catalogue
+and running backend where applicable.
+
+Use a development database because integration tests create
+customers, carts and simulated orders.
+
+### Recorded agent integration results
+
+The following results were recorded during local verification
+on 24 December 2026.
+
+| Suite | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Agent chat integration | 15 | 0 | 1 |
+| Preference memory and live tracking | 4 | 0 | 0 |
+| Total | 19 | 0 | 1 |
+
+The optional real-time approval expiration test was skipped in
+this recorded run.
+
+Run it explicitly using:
+
+```powershell
+$env:RUN_AGENT_EXPIRY_TEST = "1"
+
+npm run test:agent-chat
+
+Remove-Item Env:RUN_AGENT_EXPIRY_TEST
+```
+
+The live tracking integration test observed all five delivery
+states through an authenticated SSE connection.
+
+---
+
+## Evaluation results
+
+Evaluation date — 24 December 2026.
+
+The evaluation runner exercised all 40 supplied intent records
+using fresh customer profiles and the real Genie chat endpoint.
+
+The dataset contains repeated request texts across different
+customer profiles and locations.
+
+### Recorded results
+
+| Metric | Result |
+|---|---:|
+| Official intent records | 40 |
+| Distinct request texts | 13 |
+| Completed executions | 40 |
+| Execution completion | 100% |
+| Execution errors | 0 |
+| Observed constraint violations | 0 |
+| Total MCP tool calls | 33 |
+| Average tool calls per record | 0.825 |
+| Average measured request latency | 264.225 ms |
+| Reported model tokens | 0 |
+| Reported model cost | USD 0 |
+| Satisfactory first-turn responses | 38/40 |
+| Reviewed first-turn success | 95% |
+| Unexercised targeted behaviours | 2 |
+
+### How to interpret these results
+
+The automated evaluator retained `REVIEW` for all 40 records.
+
+The 95% figure comes from an AI-assisted review of the recorded
+first-turn responses against the expected outcomes and catalogue.
+
+The evaluation covers initial customer requests. It does not
+establish a 95% end-to-end purchase completion rate.
+
+All 40 requests were handled through deterministic intent handling
+and code-enforced policies. The run recorded 28 restaurant searches,
+five cart retrievals and seven requests requiring no MCP calls.
+
+No language model iterations or model costs were recorded during
+this particular evaluation.
+
+OpenRouter remains available for other conversational requests.
+Model-backed requests may have different latency and cost.
+
+No orders were created during the recorded first-turn evaluation.
+
+Multi-turn placement, cancellation, approval rejection, replay
+protection and high-value approvals are exercised separately
+through integration tests.
+
+### Failure analysis
+
+An earlier evaluation encountered 16 execution errors.
+
+| Failure | Count |
+|---|---:|
+| Provider rate limiting | 14 |
+| Invalid AI response | 1 |
+| Agent iteration limit | 1 |
+
+The implementation was extended to handle supported discovery
+constraints, named dishes, cuisines and quantities deterministically.
+
+Five ambiguous quantity requests initially returned an empty-cart
+message without asking for clarification.
+
+The corrected implementation asks the customer which dish they
+want when the cart is empty.
+
+### Evaluation limitations
+
+**Intent 5 — Paneer biryani for an office**
+
+The requested dish was unavailable in Pune. The intended
+high-value purchase behaviour could not be exercised through
+that request.
+
+The separate checkout integration suite demonstrated the
+double-approval flow.
+
+**Intent 6 — Spice House 7**
+
+The requested restaurant was absent from the supplied catalogue.
+The intended catalogue injection scenario could not be exercised
+through that request.
+
+Catalogue injection protection is tested separately.
+
+### Reproduce the evaluation
+
+Start the local database and backend with the catalogue seeded.
+
+```powershell
+$env:EVAL_LIMIT = "40"
+$env:EVAL_DELAY_MS = "2000"
+$env:EVAL_TIMEOUT_MS = "120000"
+
+npm run eval:genie
+```
+
+Generated reports are written into timestamped directories under:
+
+```text
+apps/server/evals/results/
+```
+
+Each evaluation directory contains:
+
+- `results.json`
+- `summary.json`
+- `REPORT.md`
+
+### Evaluation evidence
+
+- [Detailed evaluation report](./docs/evaluation/README.md)
+- [Recorded evaluation results](./docs/evaluation/official-results.json)
+- [Evaluation runner](./apps/server/evals/run-evals.mjs)
+- [Evaluation assessment](./apps/server/evals/evaluate-intent.mjs)
+
+---
+
+## Deployment
+
+The production application uses a single Render web service
+serving the React frontend and Express backend.
+
+PostgreSQL is hosted on Neon.
+
+| Setting | Configuration |
+|---|---|
+| Hosting | Render |
+| Database | Neon PostgreSQL |
+| Runtime | Node.js 24 |
+| Deployment branch | `main` |
+| Root directory | Repository root |
+| Build command | `npm ci --include=dev && npm run build:production` |
+| Start command | `npm start` |
+| Health check | `/api/health` |
+| Frontend API base | `/api` |
+| MCP path | `/mcp` |
+
+Cloud migration and seeding commands are available separately.
+
+```powershell
+npm run db:migrate:cloud
+npm run db:seed:cloud
+```
+
+These commands require the cloud database configuration and
+appropriate migration credentials.
+
+Use separate migration and runtime credentials. Keep cloud
+credentials in protected environment configuration.
+
+The production Express configuration trusts the immediate
+reverse-proxy hop when running on Render.
+
+---
+
+## Security and privacy
+
+- Passwords are hashed using Argon2.
+- Authentication tokens are looked up using stored hashes.
+- Customer identity is derived from authenticated sessions.
+- Web and MCP token categories are checked separately.
+- Database access uses application-specific permissions.
+- Pending Genie approval state is encrypted.
+- MCP arguments and structured results are validated.
+- Order tracking verifies customer ownership.
+- Commerce operations revalidate customer eligibility.
+- Environment files containing credentials are excluded from Git.
+
+Do not include real credentials in screenshots, evaluation reports
+or repository commits.
+
+---
+
+## Known limitations
+
+- Delivery progress is simulated.
+- Travel estimates do not incorporate live traffic.
+- Allergen information depends on the supplied dataset.
+- Cross-contact information is unavailable.
+- Free hosting can introduce cold-start delays.
+- Free model routing may experience rate limits.
+- The recorded evaluation measures first-turn behaviour.
+- Preference memory uses recent delivered-order frequency.
+- Live tracking uses SSE with periodic server-side database checks.
+- Production scalability and high-concurrency behaviour have not
+  been benchmarked.
+
+---
+
+## AI assistance disclosure
+
+AI-assisted development was used for implementation guidance,
+debugging, test design, documentation and evaluation review.
+
+The application integrates OpenRouter for supported model-backed
+conversations and uses deterministic application logic for
+supported commerce workflows.
+
+The reported evaluation results are based on recorded executions.
+AI-assisted semantic assessment is identified separately from
+automated execution metrics.
+
+---
+
+## Additional documentation
+
+## Additional documentation
+
+| Document | Contents |
+|---|---|
+| [System architecture](./ARCHITECTURE.md) | Architecture diagrams, database design, agent execution and security decisions |
+| [Evaluation report](./docs/evaluation/README.md) | Evaluation methodology, results, failure analysis and limitations |
+| [Official evaluation evidence](./docs/evaluation/official-results.json) | Recorded results for all 40 supplied intent records |
+| [MCP Inspector verification](./docs/verification/mcp-inspector.json) | Remote MCP initialization, tool discovery and authenticated cart execution |
+| [Technical walkthrough](./docs/WALKTHROUGH.md) | Demonstration sequence, engineering decisions and interview questions |
+
+- [Architecture and design decisions](./ARCHITECTURE.md)
+- [Evaluation methodology and results](./docs/evaluation/README.md)
+- [Evaluation evidence](./docs/evaluation/official-results.json)
+- [Demonstration walkthrough](./docs/WALKTHROUGH.md)
+
+---
+
+## Author
+
+**Vellanki Lakshmi Priya**
+
+GitHub — [priyavellanki216](https://github.com/priyavellanki216)
+
+Project — [Twiggy Genie](https://github.com/priyavellanki216/twiggy-genie)
