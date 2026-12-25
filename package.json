@@ -35,7 +35,8 @@
     "start": "npm run start:server",
     "db:seed:cloud": "npm run db:seed:cloud --workspace=@twiggy/server",
     "db:migrate:cloud": "npm run db:migrate:cloud --workspace=@twiggy/server",
-    "test:agent-features": "npm run test:agent-features --workspace=@twiggy/server"
+    "test:agent-features": "npm run test:agent-features --workspace=@twiggy/server",
+    "eval:multiturn": "npm run eval:multiturn --workspace=@twiggy/server"
   },
   "engines": {
     "node": ">=24 <25"

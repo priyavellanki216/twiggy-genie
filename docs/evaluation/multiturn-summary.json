@@ -1,0 +1,22 @@
+{
+  "mode": "simulated placement",
+  "attempted": 40,
+  "passed": 34,
+  "failed": 0,
+  "review": 6,
+  "errors": 0,
+  "automatedSuccessPct": 85,
+  "multiTurn": 28,
+  "confirmedOrders": 17,
+  "casesWithViolations": 0,
+  "distinctViolationsSummedPerCase": 0,
+  "averageToolCallsPerCase": 2.8,
+  "toolCoverage": 40,
+  "averageChatMsPerCase": 300.275,
+  "latencyCoverage": 40,
+  "averageReportedUsdPerCase": 0,
+  "reportedCostUsd": 0,
+  "costCoverage": 40,
+  "reportedTokens": 0,
+  "tokenCoverage": 40
+}

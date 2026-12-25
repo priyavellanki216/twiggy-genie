@@ -591,6 +591,39 @@ Relevant implementation:
 
 ### Question 3 — Describe one evaluation failure and what changed.
 
+#### Multi-turn quantity preservation defect
+
+Official intent 8 requested chicken biryani for two.
+
+The discovery handler correctly extracted the quantity of two.
+However, the option-selection operation originally passed a
+hardcoded quantity of one into the cart operation.
+
+This meant that a correct initial response could still lead to
+an incorrect purchase quantity.
+
+The application was corrected to preserve the validated
+discovery quantity during cart addition.
+
+The subsequent automated evaluation verified the following
+persisted state.
+
+| Stage | Quantity | Cart total | Orders |
+|---|---:|---:|---:|
+| Discovery | 0 | ₹0 | 0 |
+| Add option 1 | 2 | ₹572 | 0 |
+| Checkout | 2 | ₹572 | 0 |
+| Yes | 0 | ₹0 | 1 |
+
+The recorded transaction confirms that both portions were
+purchased after explicit approval.
+
+The engineering lesson was to verify the resulting database
+state across multiple conversation turns.
+
+#### Earlier clarification improvement
+
+
 An earlier evaluation revealed a problem with the request
 "Make it two" when the customer had an empty cart.
 
@@ -763,6 +796,39 @@ regardless of which execution path was selected.
 
 ## 15. Evaluation evidence
 
+### Primary multi-turn evaluation
+
+The latest automated evaluation exercised all 40 supplied
+intent records.
+
+| Metric | Result |
+|---|---:|
+| Automated passes | 34 |
+| Review cases | 6 |
+| Failed cases | 0 |
+| Execution errors | 0 |
+| Automated task success | 85% |
+| Multi-turn conversations | 28 |
+| Verified simulated orders | 17 |
+| Observed constraint violations | 0 |
+| Average tool calls per case | 2.8 |
+| Average cumulative chat latency | 300.275 ms |
+| Reported model cost | USD 0 |
+
+The 85% automated result and the earlier 95% AI-assisted
+first-turn result measure different execution scopes.
+
+The automated multi-turn assessment is the primary result
+presented during the demonstration.
+
+The six unresolved records remain visible in the evaluation
+evidence.
+
+[View multi-turn evaluation report](./evaluation/MULTITURN.md)
+
+### Earlier first-turn assessment
+
+
 The evaluation runner processed all 40 supplied intent records
 using isolated customer profiles.
 
@@ -847,6 +913,15 @@ npm run test:agent-features
 ```
 
 ### Evaluation reproduction
+
+Run the primary multi-turn evaluation from the repository root.
+
+```powershell
+npm run eval:multiturn
+```
+
+Run the earlier first-turn evaluation separately.
+
 
 ```powershell
 $env:EVAL_LIMIT = "40"

@@ -888,6 +888,82 @@ states through an authenticated SSE connection.
 
 ## Evaluation results
 
+### Primary automated multi-turn evaluation
+
+Evaluation date — 25 December 2026.
+
+The extended evaluation processes all 40 supplied intent
+records through the application's real chat endpoint.
+
+Supported ordering scenarios continue through dish selection,
+cart verification, checkout approval and simulated purchase.
+
+| Metric | Recorded result |
+|---|---:|
+| Official intent records | 40 |
+| Completed executions | 40 |
+| Automated passes | 34 |
+| Automated failures | 0 |
+| Cases requiring review | 6 |
+| Execution errors | 0 |
+| Automated task success | **85%** |
+| Multi-turn conversations | 28 |
+| Verified simulated orders | 17 |
+| Observed constraint violations | **0** |
+| Average MCP tool calls per case | 2.8 |
+| Average cumulative chat latency per case | 300.275 ms |
+| Reported model tokens | 0 |
+| Reported model cost | USD 0 |
+
+The automated success percentage uses all 40 attempted
+records as the denominator.
+
+Six cases remain classified as REVIEW because the intended
+behaviour could not be established automatically.
+
+The recorded requests used supported deterministic execution
+paths. These metrics do not measure unrestricted language-model
+performance or infrastructure expenditure.
+
+#### Reproduce the multi-turn evaluation
+
+Start the local development database and backend with the
+official catalogue seeded.
+
+From the repository root, execute:
+
+```powershell
+npm run eval:multiturn
+```
+
+The runner creates isolated local evaluation customers and
+simulated orders.
+
+#### Multi-turn evidence
+
+- [Complete multi-turn evaluation report](./docs/evaluation/MULTITURN.md)
+- [Recorded multi-turn results](./docs/evaluation/multiturn-results.json)
+- [Machine-readable summary](./docs/evaluation/multiturn-summary.json)
+- [Multi-turn evaluation runner](./apps/server/evals/run-multiturn.mjs)
+
+#### Engineering improvement identified during evaluation
+
+The original option-selection implementation used a hardcoded
+quantity of one even when discovery identified a request for
+multiple portions.
+
+The corrected implementation preserves the validated quantity.
+
+Official intent 8 verified two portions of Hyderabadi Chicken
+Biryani at ₹286 each, a cart total of ₹572, a ₹72 budget warning,
+explicit checkout approval and exactly one simulated purchase.
+
+### Earlier first-turn evaluation
+
+The following results describe the earlier first-turn assessment.
+They are retained separately for comparison.
+
+
 Evaluation date — 24 December 2026.
 
 The evaluation runner exercised all 40 supplied intent records
@@ -896,7 +972,7 @@ using fresh customer profiles and the real Genie chat endpoint.
 The dataset contains repeated request texts across different
 customer profiles and locations.
 
-### Recorded results
+### Recorded first-turn results
 
 | Metric | Result |
 |---|---:|
@@ -979,7 +1055,7 @@ through that request.
 
 Catalogue injection protection is tested separately.
 
-### Reproduce the evaluation
+### Reproduce the earlier first-turn evaluation
 
 Start the local database and backend with the catalogue seeded.
 
@@ -1076,7 +1152,7 @@ or repository commits.
 - Cross-contact information is unavailable.
 - Free hosting can introduce cold-start delays.
 - Free model routing may experience rate limits.
-- The recorded evaluation measures first-turn behaviour.
+- Six multi-turn evaluation cases require further review.
 - Preference memory uses recent delivered-order frequency.
 - Live tracking uses SSE with periodic server-side database checks.
 - Production scalability and high-concurrency behaviour have not
@@ -1106,6 +1182,7 @@ automated execution metrics.
 | Document | Contents |
 |---|---|
 | [System architecture](./ARCHITECTURE.md) | Architecture diagrams, database design, agent execution and security decisions |
+| [Multi-turn evaluation report](./docs/evaluation/MULTITURN.md) | Automated task results, transaction verification and limitations |
 | [Evaluation report](./docs/evaluation/README.md) | Evaluation methodology, results, failure analysis and limitations |
 | [Official evaluation evidence](./docs/evaluation/official-results.json) | Recorded results for all 40 supplied intent records |
 | [MCP Inspector verification](./docs/verification/mcp-inspector.json) | Remote MCP initialization, tool discovery and authenticated cart execution |

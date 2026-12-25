@@ -1022,6 +1022,55 @@ The evaluation runner records:
 
 ### 16.2 Recorded results
 
+#### Automated multi-turn assessment — 25 December 2026
+
+The extended evaluation runner maintains conversation identity
+across customer turns and independently inspects persisted
+commerce state.
+
+The evaluated execution paths include:
+
+- Restaurant and dish discovery.
+- Catalogue-based constraint verification.
+- Selection of recommended dishes.
+- Quantity preservation.
+- Customer clarification.
+- Allergen refusal and empty-cart verification.
+- Checkout preview.
+- Explicit simulated purchase approval.
+- Purchased-item and order-total verification.
+- Cart clearing after placement.
+
+| Metric | Recorded result |
+|---|---:|
+| Official intent records | 40 |
+| Automated passes | 34 |
+| Review cases | 6 |
+| Automated failures | 0 |
+| Execution errors | 0 |
+| Automated task success | 85% |
+| Multi-turn conversations | 28 |
+| Verified simulated purchases | 17 |
+| Observed constraint violations | 0 |
+| Average tool calls per case | 2.8 |
+| Average cumulative chat latency | 300.275 ms |
+| Reported model cost | USD 0 |
+
+The evaluator distinguishes successful checks, failed checks,
+unresolved semantic cases and execution errors.
+
+The additional database verification exposed a quantity
+preservation issue that first-turn evaluation could not detect.
+
+The corrected implementation passes the validated discovery
+quantity into the selected cart operation.
+
+See the [multi-turn evaluation report](./docs/evaluation/MULTITURN.md)
+for complete assessment details.
+
+#### Earlier first-turn assessment — 24 December 2026
+
+
 | Metric | Result |
 |---|---:|
 | Evaluation records | 40 |

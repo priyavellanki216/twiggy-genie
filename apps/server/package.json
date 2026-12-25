@@ -22,7 +22,8 @@
     "db:generate": "prisma generate",
     "db:seed:cloud": "tsx src/scripts/seed.ts --cloud",
     "db:migrate:cloud": "prisma migrate deploy --config prisma.cloud.config.ts",
-    "test:agent-features": "npm run build && node --test tests/agent-preferences-tracking.integration.test.mjs"
+    "test:agent-features": "npm run build && node --test tests/agent-preferences-tracking.integration.test.mjs",
+    "eval:multiturn": "npm run build && node evals/run-multiturn.mjs --place"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.6.0",
