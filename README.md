@@ -300,6 +300,198 @@ delivery location and catalogue.
 | G3 — Live order tracking | Authenticated Server-Sent Events displayed in chat |
 
 ---
+## Bonus features
+
+Twiggy Genie implements three additional capabilities beyond
+the mandatory commerce and conversational ordering requirements.
+
+| Feature | Implementation | Status |
+|---|---|---|
+| Voice ordering | Browser speech recognition and speech synthesis | Implemented |
+| Hinglish ordering | Roman-script Hindi-English command interpretation | Implemented |
+| Time-of-day recommendations | Contextual suggestions using Indian Standard Time | Implemented |
+
+### 1. Voice ordering
+
+Customers can interact with Genie through microphone input
+and listen to spoken assistant responses.
+
+The implementation uses browser speech recognition and
+speech synthesis APIs.
+
+#### How to use
+
+1. Open the Genie dashboard in a compatible browser.
+2. Select **Speak**.
+3. Allow microphone access.
+4. Speak a food request.
+5. Review the recognised transcript.
+6. Press Send.
+7. Select **Read aloud** to listen to Genie's response.
+
+Example voice conversation:
+
+```text
+Find spicy vegetarian food under three hundred rupees
+that arrives within thirty minutes.
+```
+
+```text
+Add option one
+```
+
+```text
+Make it two
+```
+
+```text
+Show my cart
+```
+
+```text
+Checkout
+```
+
+```text
+No
+```
+
+The voice interface supports editable transcripts and
+explicit submission.
+
+Speech recognition never automatically confirms an order.
+
+Spoken prices, common delivery-time expressions and
+numbered recommendation selections are supported by
+the conversational parsers.
+
+#### Voice limitations
+
+- Microphone permission is required.
+- Speech recognition support varies between browsers.
+- Some browsers use external speech recognition services.
+- Recognition accuracy depends on language, pronunciation
+  and background noise.
+- Text ordering remains available when voice recognition
+  is unavailable.
+
+### 2. Hinglish conversational ordering
+
+Genie supports common Roman-script Hindi and English
+ordering expressions.
+
+A deterministic frontend interpreter converts supported
+Hinglish phrases into existing agent commands.
+
+The interpreted command is displayed before submission.
+
+| Hinglish request | Interpreted behaviour |
+|---|---|
+| Mujhe kuch spicy khana chahiye | Discover spicy dishes |
+| 300 ke andar veg khana dikhao | Vegetarian food under ₹300 |
+| Mujhe teen sau ke andar spicy veg khana chahiye | Spicy vegetarian food under ₹300 |
+| 30 minute mein delivery chahiye | Delivery within 30 minutes |
+| Pehla option add karo | Add the first recommendation |
+| Doosra option add karo | Add the second recommendation |
+| Isko do kar do | Change quantity to two |
+| Mera cart dikhao | Retrieve the cart |
+| Paneer ko kam spicy kar do | Request a milder paneer replacement |
+| Mera usual dikhao | Retrieve delivered-order preferences |
+| Checkout karo | Request checkout preview |
+| Nahi | Decline a pending confirmation |
+| Mera order track karo | Track the latest order |
+
+#### Combined constraint example
+
+```text
+Mujhe 300 ke andar spicy veg khana chahiye,
+30 minute mein, bina peanut ke
+```
+
+The supported interpretation is:
+
+```text
+Find spicy vegetarian food under 300 rupees
+within 30 minutes without peanuts
+```
+
+The backend continues to enforce authenticated dietary
+restrictions, allergen exclusions, cart eligibility and
+checkout approvals.
+
+Unsupported phrases are preserved for normal agent
+processing.
+
+The current implementation supports a defined vocabulary
+and command structure. Responses are primarily in English.
+
+### 3. Time-of-day food recommendations
+
+The welcome dashboard adapts to Indian Standard Time using
+the Asia/Kolkata time zone.
+
+| Time in IST | Meal period | Example recommendations |
+|---|---|---|
+| 05:00–10:59 | Breakfast | Light breakfast and South Indian breakfast |
+| 11:00–15:59 | Lunch | Lunch under ₹300 and healthy cuisine |
+| 16:00–18:59 | Evening snacks | Quick bites and street food |
+| 19:00–22:59 | Dinner | Dinner under ₹400 and North Indian cuisine |
+| 23:00–04:59 | Late night | Mild meals and desserts |
+
+The dashboard provides:
+
+- Time-aware greetings.
+- A current meal-period badge.
+- An Indian Standard Time clock.
+- Two contextual recommendation cards per period.
+- Automatic time refresh.
+- Existing general food discovery shortcuts.
+
+Selecting a recommendation sends a real discovery request
+through the existing agent.
+
+Restaurant availability, dietary suitability, allergen
+exclusions and applicable search constraints are evaluated
+by the backend.
+
+Meal periods determine suggested searches. They do not
+guarantee that a specific dish or restaurant is available.
+
+#### Verification
+
+The time-aware implementation was checked locally using:
+
+- 12 meal-period boundary cases.
+- 10 recommendation parser cases.
+- TypeScript validation.
+- Frontend linting.
+- Production build verification.
+- Browser inspection.
+
+### Bonus feature architecture
+
+```mermaid
+flowchart TD
+    V[Voice input] --> D[Editable message]
+    H[Hinglish input] --> D
+    D --> I[Command interpretation]
+    I --> S[Explicit message submission]
+    T[IST meal recommendations] --> S
+    S --> G[Genie agent]
+    G --> M[Authenticated MCP tools]
+    M --> C[Commerce API]
+    C --> P[(PostgreSQL)]
+    C --> R[Verified results]
+    R --> G
+    G --> U[Chat and cart interface]
+    U --> A[Optional spoken reply]
+```
+
+All three features reuse the existing authenticated
+commerce workflow and its server-side protections.
+
+---
+
 
 ## Technology stack
 

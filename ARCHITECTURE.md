@@ -1344,3 +1344,107 @@ or road closures.
 - [Database schema](./apps/server/prisma/schema.prisma)
 - [MCP server registration](./apps/server/src/mcp/mcp.server.ts)
 - [Agent orchestration](./apps/server/src/modules/agent/agent-loop.ts)
+
+---
+
+## Bonus feature architecture
+
+### Voice interaction
+
+The React frontend provides speech input and spoken
+assistant responses through browser speech APIs.
+
+The voice component maintains recognition state,
+intermediate transcripts, microphone permission errors
+and speech playback state.
+
+Recognised text is placed into the editable chat composer.
+
+Customers explicitly submit the message after reviewing it.
+
+The existing checkout and cancellation approval handlers
+remain responsible for sensitive actions.
+
+Speech recognition resources are released when the
+component is unmounted.
+
+### Hinglish command interpretation
+
+The frontend contains a deterministic interpreter for
+supported Roman-script Hindi-English commands.
+
+The interpreter recognises:
+
+- Food discovery requests.
+- Common Hindi price expressions.
+- Vegetarian and Jain preferences.
+- Explicit peanut exclusions.
+- Delivery-time constraints.
+- Numbered recommendation selection.
+- Cart quantity changes.
+- Checkout preview requests.
+- Pending approval rejection.
+- Order tracking and preference queries.
+
+The interpreted command is passed through the existing
+agent interface.
+
+The interpreter does not grant permissions, generate
+authentication credentials or bypass commerce validation.
+
+The primary trade-off is limited language coverage in
+exchange for predictable handling of supported commands.
+
+### Time-aware recommendations
+
+A frontend utility determines the current Indian meal period
+using the Asia/Kolkata time zone.
+
+Five periods are supported:
+
+1. Breakfast.
+2. Lunch.
+3. Evening snacks.
+4. Dinner.
+5. Late night.
+
+The dashboard selects contextual search prompts and updates
+the displayed time every minute.
+
+The clock is refreshed when the page becomes visible again.
+
+Recommendation cards reuse the existing food discovery
+pipeline and do not access the database directly.
+
+This approach requires no additional weather provider,
+external scheduling service or location permission.
+
+### Implementation files
+
+| File | Responsibility |
+|---|---|
+| `apps/web/src/components/chat/VoiceControls.tsx` | Speech recognition and playback |
+| `apps/web/src/styles/voice.css` | Voice controls and listening indicators |
+| `apps/web/src/utils/hinglish.ts` | Supported Hinglish command interpretation |
+| `apps/web/src/utils/mealTime.ts` | IST classification and contextual suggestions |
+| `apps/web/src/components/chat/ChatPanel.tsx` | Integration with the chat experience |
+| `apps/server/src/modules/agent/agent-cart.ts` | Spoken recommendation selection |
+| `apps/server/src/modules/agent/agent-discovery.ts` | Spoken prices and delivery times |
+
+### Safety considerations
+
+- Recognition transcripts require explicit submission.
+- Voice input does not automatically approve orders.
+- The browser interpreter cannot override server policies.
+- Dietary and allergen restrictions remain enforced in code.
+- All cart and order operations retain authenticated ownership.
+- High-value purchases retain the existing double approval flow.
+- Time-based suggestions do not bypass catalogue availability checks.
+
+### Known limitations
+
+- Browser speech recognition support varies.
+- Spoken responses depend on available browser and system voices.
+- Hinglish support covers common ordering phrases.
+- Meal recommendations are based on predefined time periods.
+- Live weather integration and shared group carts are not implemented.
