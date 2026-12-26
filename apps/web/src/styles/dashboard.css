@@ -1710,3 +1710,91 @@
   border-radius: 12px;
   font-weight: 600;
 }
+
+/* ==========================================
+   TIME-AWARE FOOD RECOMMENDATIONS
+   ========================================== */
+
+.meal-time-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  margin-top: 18px;
+  padding: 9px 17px;
+
+  border: 1px solid #fed7aa;
+  border-radius: 999px;
+
+  color: #9a3412;
+  background: #fff7ed;
+
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.meal-time-badge svg {
+  color: #ea580c;
+  flex-shrink: 0;
+}
+
+.meal-time-badge strong {
+  font-weight: 650;
+}
+
+.meal-time-divider {
+  width: 4px;
+  height: 4px;
+
+  background: #fb923c;
+  border-radius: 50%;
+}
+
+.meal-time-badge + .suggestion-grid {
+  margin-top: 24px;
+}
+
+.meal-time-badge + .suggestion-grid
+.suggestion-card:nth-child(-n+2) {
+  border-color: #fed7aa;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fffaf5 0%,
+      #ffffff 100%
+    );
+}
+
+.meal-time-badge + .suggestion-grid
+.suggestion-card:nth-child(-n+2):hover {
+  border-color: #f97316;
+  background: #fff7ed;
+}
+
+.suggestion-card:nth-child(5)
+.suggestion-icon {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.suggestion-card:nth-child(6)
+.suggestion-icon {
+  color: #7c3aed;
+  background: #f5f3ff;
+}
+
+@media (max-width: 640px) {
+  .meal-time-badge {
+    padding: 8px 13px;
+    font-size: 12px;
+    gap: 7px;
+    margin-top: 14px;
+  }
+
+  .meal-time-badge + .suggestion-grid {
+    margin-top: 18px;
+  }
+}

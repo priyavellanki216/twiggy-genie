@@ -2,6 +2,20 @@ import LiveOrderTracker from "../orders/LiveOrderTracker";
 import VoiceControls from "./VoiceControls";
 
 import {
+  getMealExperience,
+  formatIndianTime,
+} from "../../utils/mealTime";
+
+import {
+  Sunrise,
+  Sun,
+  Coffee,
+  Moon,
+  MoonStar,
+  Utensils,
+} from "lucide-react";
+
+import {
   interpretHinglish,
 } from "../../utils/hinglish";
 
@@ -140,6 +154,59 @@ export default function ChatPanel({
 
     const [draft, setDraft] = useState("");
 
+  const [currentTime, setCurrentTime] =
+    useState(() => new Date());
+
+  useEffect(() => {
+    function refreshTime() {
+      setCurrentTime(new Date());
+    }
+
+    const timer = window.setInterval(
+      refreshTime,
+      60000
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      refreshTime
+    );
+
+    return () => {
+      window.clearInterval(timer);
+
+      document.removeEventListener(
+        "visibilitychange",
+        refreshTime
+      );
+    };
+  }, []);
+
+  const meal = getMealExperience(currentTime);
+
+  const mealIcons = {
+    breakfast: Sunrise,
+    lunch: Sun,
+    snacks: Coffee,
+    dinner: Moon,
+    "late-night": MoonStar,
+  };
+
+  const MealIcon = mealIcons[meal.period];
+
+  const currentSuggestions = [
+    ...meal.suggestions.map(
+      (suggestion, index) => ({
+        ...suggestion,
+        icon: index === 0
+          ? MealIcon
+          : Utensils,
+      })
+    ),
+
+    ...suggestions,
+  ];
+
   const bottomRef =
     useRef<HTMLDivElement>(null);
 
@@ -151,6 +218,17 @@ export default function ChatPanel({
     "there";
 
   useEffect(() => {
+    if (messages.length === 0 && !busy) {
+      const scrollArea =
+        bottomRef.current?.closest(".chat-scroll");
+
+      scrollArea?.scrollTo({
+        top: 0,
+      });
+
+      return;
+    }
+
     bottomRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "end",
@@ -245,17 +323,29 @@ export default function ChatPanel({
               </div>
 
               <h2>
-                Hungry, {firstName}?
+                {meal.greeting}, {firstName}
+                {meal.period === "late-night" ? "?" : "!"}
               </h2>
 
-              <p>
-                Tell me what you're craving.
-                I'll find food that fits your
-                preferences, budget and delivery time.
-              </p>
+              <p>{meal.subtitle}</p>
+
+              <div
+                className="meal-time-badge"
+                aria-label="Current meal period in India"
+              >
+                <MealIcon size={16} />
+
+                <strong>{meal.label}</strong>
+
+                <span className="meal-time-divider" />
+
+                <span>
+                  {formatIndianTime(currentTime)} IST
+                </span>
+              </div>
 
               <div className="suggestion-grid">
-                {suggestions.map((suggestion) => {
+                {currentSuggestions.map((suggestion) => {
                   const Icon = suggestion.icon;
 
                   return (
