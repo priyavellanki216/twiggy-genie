@@ -2,6 +2,10 @@ import LiveOrderTracker from "../orders/LiveOrderTracker";
 import VoiceControls from "./VoiceControls";
 
 import {
+  interpretHinglish,
+} from "../../utils/hinglish";
+
+import {
   useEffect,
   useRef,
   useState,
@@ -160,7 +164,9 @@ export default function ChatPanel({
   ]);
 
   function submitMessage(): void {
-    const message = draft.trim();
+    const message = interpretHinglish(
+      draft.trim()
+    );
 
     if (
       !message ||
@@ -358,6 +364,29 @@ export default function ChatPanel({
             inputRef.current?.focus();
           }}
         />
+        {draft.trim() &&
+          interpretHinglish(draft.trim()) !== draft.trim() && (
+            <div
+              role="status"
+              style={{
+                padding: "10px 14px",
+                marginBottom: "10px",
+                borderRadius: "12px",
+                border: "1px solid #fed7aa",
+                background: "#fff7ed",
+                color: "#9a3412",
+                fontSize: "13px",
+                lineHeight: 1.5,
+                overflowWrap: "anywhere",
+              }}
+            >
+              <strong>Hinglish understood</strong>
+              <div>
+                {interpretHinglish(draft.trim())}
+              </div>
+            </div>
+          )}
+
         <form
           className="chat-composer"
           onSubmit={(event) => {
@@ -371,7 +400,7 @@ export default function ChatPanel({
             value={draft}
             rows={2}
             maxLength={2000}
-            placeholder="Ask Genie about food, your cart or an order…"
+            placeholder="Ask Genie in English or Hinglish…"
             aria-label="Message Genie"
             disabled={busy}
             onChange={(event) =>
