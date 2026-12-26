@@ -352,6 +352,29 @@ export function parseCartIntent(
   // ADD A NUMBERED RECOMMENDATION
   // ===================================================
 
+  // Support spoken recommendation numbers.
+  // Examples:
+  // Add option one
+  // Add option two to my cart
+  // Select option number three
+
+  const spokenOption = text.match(
+    /^(?:add|choose|select|take) (?:the )?(?:option|item|number) (?:number )?([a-z]+)(?: to (?:my |the )?cart)?$/
+  );
+
+  if (spokenOption?.[1]) {
+    const option = parseQuantity(
+      spokenOption[1]
+    );
+
+    if (option !== undefined) {
+      return {
+        action: "ADD_OPTION",
+        option,
+      };
+    }
+  }
+
   const addOption = text.match(
     /^(?:add|choose|select|take) (?:the )?(?:option|item|number) ?#?(\d{1,2})(?: to (?:my |the )?cart)?$/
   );

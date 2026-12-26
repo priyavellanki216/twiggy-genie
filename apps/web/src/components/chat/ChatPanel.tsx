@@ -1,4 +1,5 @@
 import LiveOrderTracker from "../orders/LiveOrderTracker";
+import VoiceControls from "./VoiceControls";
 
 import {
   useEffect,
@@ -340,6 +341,23 @@ export default function ChatPanel({
       </div>
 
       <footer className="chat-composer-area">
+        <VoiceControls
+          key={messages[0]?.id ?? "empty-chat"}
+          busy={busy}
+          latestReply={
+            [...messages]
+              .reverse()
+              .find(
+                (message) =>
+                  message.role === "assistant" &&
+                  Boolean(message.content.trim())
+              )?.content ?? ""
+          }
+          onTranscript={(text) => {
+            setDraft(text);
+            inputRef.current?.focus();
+          }}
+        />
         <form
           className="chat-composer"
           onSubmit={(event) => {

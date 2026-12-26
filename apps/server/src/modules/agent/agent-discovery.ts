@@ -214,6 +214,61 @@ export function parseDiscovery(
     return namedSearch;
   }
 
+  // ===================================================
+  // SPOKEN PRICE AND DELIVERY TIME NORMALIZATION
+  // ===================================================
+
+  // Convert common speech recognition transcripts into
+  // numeric constraints before deterministic discovery.
+  //
+  // Examples:
+  // under three hundred rupees -> under 300 rupees
+  // within thirty minutes -> within 30 minutes
+
+  const spokenValues: Record<string, number> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    fifty: 50,
+    sixty: 60,
+    ninety: 90,
+  };
+
+  s = s.replace(
+    /\b(under|below|up to|max|maximum) (one|two|three|four|five|six|seven|eight|nine) hundred(?= (?:rupees|inr)\b|$)/g,
+    (
+      _match,
+      prefix: string,
+      word: string
+    ) => {
+      const amount =
+        Number(spokenValues[word]) * 100;
+
+      return `${prefix} ${amount}`;
+    }
+  );
+
+  s = s.replace(
+    /\b(within|in|under) (ten|twenty|thirty|forty|fifty|sixty|ninety)(?= (?:minutes?|mins?)\b)/g,
+    (
+      _match,
+      prefix: string,
+      word: string
+    ) => {
+      return `${prefix} ${spokenValues[word]}`;
+    }
+  );
+
   // Recognize common discovery requests.
 
   s = s.replace(
